@@ -41,18 +41,40 @@
 [url "git@github.com:"]
 	insteadOf = https://github.com/
 
+# Modern defaults (see "How Core Git Developers Configure Git")
+[column]
+	ui = auto
+
 [branch]
 	autoSetupRebase = always
 	sort = -committerdate
 
+[tag]
+	sort = version:refname
+
+[diff]
+	algorithm = histogram
+	colorMoved = plain
+	mnemonicPrefix = true
+	renames = true
+
+[commit]
+	verbose = true
+
 [rebase]
+	autoSquash = true
 	autoStash = true
+	updateRefs = true
 
 [rerere]
 	enabled = true
+	autoupdate = true
 
 [fetch]
 	prune = true
+	pruneTags = true
+	all = true
+
 [guard]
 	email = david.david@notraffic.tech
 	email = volcmen@gmail.com

@@ -17,7 +17,10 @@ hl.config({
 		sensitivity = 0,
 
 		touchpad = {
-			natural_scroll = false,
+			natural_scroll = true,
+			tap_to_click = false,
+			clickfinger_behavior = true,
+			scroll_factor = 0.3,
 		},
 	},
 })

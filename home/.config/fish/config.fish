@@ -26,17 +26,8 @@ if status is-interactive
 
     # Only auto-start zellij inside kitty sessions.
     if set -q KITTY_PID; and command -q zellij
-        set -gx ZELLIJ_AUTO_EXIT true
+        set -g ZELLIJ_AUTO_EXIT true
         eval (zellij setup --generate-auto-start fish | string collect)
-    end
-
-    function y
-        set tmp (mktemp -t "yazi-cwd.XXXXXX")
-        command yazi $argv --cwd-file="$tmp"
-        if read -z cwd <"$tmp"; and test "$cwd" != "$PWD"; and test -d "$cwd"
-            builtin cd -- "$cwd"
-        end
-        rm -f -- "$tmp"
     end
 
     # Modern replacements.
@@ -71,5 +62,8 @@ end
 
 # No greeting.
 set -g fish_greeting
+
+# pacdiff: use nvim instead of vim
+set -gx DIFFPROG "nvim -d"
 
 set -gx SOPS_AGE_KEY_FILE $HOME/.config/sops/age/keys.txt

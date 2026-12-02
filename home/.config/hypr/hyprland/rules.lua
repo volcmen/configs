@@ -27,3 +27,13 @@ hl.window_rule({
 	move = "20 monitor_h-120",
 	float = true,
 })
+
+-- mako notifications: frosted-glass blur behind the translucent background,
+-- slide in from the right edge
+hl.layer_rule({
+	name = "mako-notifications",
+	match = { namespace = "^notifications$" },
+	blur = true,
+	ignore_alpha = 0.5,
+	animation = "slide right",
+})

@@ -4,7 +4,7 @@
     "layer": "top",
     "position": "top",
     "spacing": 8,
-    "height": 36,
+    "height": 39,
 
     "modules-left": [
         "hyprland/window"
@@ -67,7 +67,7 @@
         "sort-by": "number",
         "move-to-monitor": true,
         "persistent-workspaces": {
-            "*": 10
+            "*": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         },
         "format": "{id} {windows}",
         "format-window-separator": " ",
@@ -80,18 +80,37 @@
             "class<(org.telegram.desktop|TelegramDesktop|discord|vesktop|Slack|slack|Element|signal|Signal)>": "󰭹",
             "class<(spotify|mpv|vlc|spotify_player|rhythmbox|celluloid)>": "󰎆",
             "class<(steam|lutris|heroic|com.heroicgameslauncher.hgl)>": "",
-            "class<(obsidian|org.gnome.TextEditor|gedit|libreoffice.*|org.pwmt.zathura)>": "󱂬",
+            "class<(obsidian|md\\.obsidian\\.Obsidian|org.gnome.TextEditor|gedit|libreoffice.*|org.pwmt.zathura)>": "󱂬",
             "class<(waybar|rofi|wofi|xwaylandvideobridge|polkit-gnome-authentication-agent-1)>": ""
         },
-        "on-click": "activate",
         "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
         "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'"
     },
 
     "clock": {
-        // ashell format: "%a %d %b • %I:%M %p"
+        // Hover for the calendar; scroll to browse months; click for Google Calendar.
+        // https://github.com/Alexays/Waybar/wiki/Module:-Clock
         "format": "{:%a %d %b • %I:%M %p}",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+        "locale": "en_US.UTF-8",
+        "tooltip-format": "<span font_family='JetBrainsMono Nerd Font' size='11pt'>{calendar}</span>\n\n<small>Scroll to browse months · Click for Google Calendar</small>",
+        "on-click": "xdg-open https://calendar.google.com/",
+        "smooth-scrolling-threshold": 2.0,
+        "calendar": {
+            "mode": "month",
+            "first-day-of-week": 0,
+            "on-scroll": 1,
+            // Waybar resolves these calendar classes to colors from style.css.
+            "format": {
+                "months": "<span class='months'><b>{}</b></span>",
+                "days": "<span class='days'>{}</span>",
+                "weekdays": "<span class='weekdays'><b>{}</b></span>",
+                "today": "<span class='today'><b><u>{}</u></b></span>"
+            }
+        },
+        "actions": {
+            "on-scroll-up": "shift_down",
+            "on-scroll-down": "shift_up"
+        }
     },
 
     // ── Right ─────────────────────────────────────────────────────────────────
@@ -108,12 +127,16 @@
         "modules": [
             { "type": "screenshare" },
             { "type": "audio-in" }
+        ],
+        "ignore": [
+            { "type": "audio-in", "name": "am8_adaptive.capture" }
         ]
     },
 
     "hyprland/language": {
         "format": "{short}",
-        "on-click": "hyprctl switchxkblayout zsa-technology-labs-moonlander-mark-i-keyboard next"
+        "keyboard-name": "zsa-technology-labs-moonlander-mark-i",
+        "on-click": "hyprctl --quiet switchxkblayout all next"
     },
 
     "idle_inhibitor": {
@@ -150,21 +173,21 @@
     "network": {
         "format-wifi": "󰤨 {signalStrength}%",
         "format-ethernet": "󰈀",
-        "format-disconnected": "󰤭 no wifi",
+        "format-disconnected": "󰤭 offline",
         "format-linked": "󰤫 no IP",
         "tooltip": true,
         "tooltip-format-wifi": "{essid}\n{signalStrength}% signal\n{ipaddr}/{cidr}",
         "tooltip-format-ethernet": "{ifname}\n{ipaddr}/{cidr}\n{bandwidthUpBytes} up · {bandwidthDownBytes} down",
         "tooltip-format-disconnected": "No network connection",
         "tooltip-format-linked": "{ifname} — no IP assigned",
-        "on-click": "kitty -1 impala"
+        "on-click": "kitty -1 nmtui"
     },
 
     // VPN indicator via NetworkManager — mirrors ashell's Vpn indicator
     "custom/vpn": {
-        "exec": "nmcli -t -f TYPE,STATE con show --active 2>/dev/null | grep -q '^vpn:activated' && echo '󰒄 VPN' || echo ''",
+        "exec": "nmcli -t -f TYPE,STATE con show --active 2>/dev/null | grep -Eq '^(vpn|wireguard):activated' && echo '󰒄 VPN' || echo ''",
         "interval": 5,
-        "on-click": "nm-connection-editor",
+        "on-click": "kitty -1 nmtui",
         "tooltip": false
     },
 

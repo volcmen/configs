@@ -4564,8 +4564,9 @@ hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" 
 test_hypridle_uses_lua_dpms_dispatch() {
     local hypridle="$PROJECT_ROOT/home/.config/hypr/hypridle.conf"
 
+    # The idle screen-off listener was dropped on the Arch host; every remaining
+    # DPMS dispatch must use the Lua-era syntax.
     ! grep -Fq 'hyprctl dispatch dpms' "$hypridle" || return 1
-    grep -Fq 'hyprctl dispatch '\''hl.dsp.dpms({ action = "disable" })'\''' "$hypridle" || return 1
     grep -Fq 'hyprctl dispatch '\''hl.dsp.dpms({ action = "enable" })'\''' "$hypridle"
 }
 

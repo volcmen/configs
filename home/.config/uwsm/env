@@ -1,5 +1,5 @@
 # Set default terminal and editor
-source ~/.config/uwsm/default
+. ~/.config/uwsm/default
 
 ######## Toolkit Backend Variables ########
 
@@ -14,9 +14,6 @@ export SDL_VIDEODRIVER=wayland
 
 # See https://wiki.hypr.land/Configuring/Environment-variables/#xdg-specifications
 
-export XDG_CURRENT_DESKTOP=Hyprland
-export XDG_SESSION_TYPE=wayland
-export XDG_SESSION_DESKTOP=Hyprland
 
 
 ######## Qt Variables ########
@@ -29,11 +26,8 @@ export QT_WAYLAND_DISABLE_WINDOWDECORATION=1 # Disables window decorations on Qt
 
 # See https://wiki.hypr.land/Configuring/Environment-variables/#nvidia-specific
 
-export __GLX_VENDOR_LIBRARY_NAME=nvidia # Force GBM as a backend
-export GBM_BACKEND=nvidia-drm
+export __GLX_VENDOR_LIBRARY_NAME=nvidia # GLX vendor for XWayland apps
 export LIBVA_DRIVER_NAME=nvidia # Hardware acceleration on NVIDIA GPUs
-export NVD_BACKEND=direct # VA-API hardware video acceleration
-export __GL_GSYNC_ALLOWED=1 # Enable G-Sync and use when possible
 
 
 ######## Theming Related Variables ########
@@ -47,7 +41,6 @@ export XCURSOR_SIZE=24
 ######## Other Applications ########
 
 # Firefox
-export MOZ_ENABLE_WAYLAND=1 # Force Firefox to use Wayland
 
 # Electron
 export ELECTRON_OZONE_PLATFORM_HINT=auto
@@ -55,6 +48,5 @@ export ELECTRON_OZONE_PLATFORM_HINT=auto
 # Fixes for the fonts
 export FREETYPE_PROPERTIES="autofitter:no-stem-darkening=0 autofitter:darkening-parameters=500,0,1000,500,2500,500,4000,0 cff:no-stem-darkening=0 type1:no-stem-darkening=0 t1cid:no-stem-darkening=0"
 
-# Podman
-export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock
-
+# Rootless Docker
+export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock

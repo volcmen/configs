@@ -1,1 +1,89 @@
-default-timeout=7500
+# ─────────────────────────────────────────────────────────────────────────────
+#  mako 1.11 — TokyoNight, matched to waybar (Inter, #1a1b26, #7aa2f7)
+#  Docs: man 5 mako · makoctl(1)
+#  Later sections override earlier ones, so the order below matters.
+#  Previous config: config.bak-earlyoom-20261202
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Behaviour ────────────────────────────────────────────────────────────────
+sort=-time
+max-visible=4
+group-by=app-name,summary
+default-timeout=6000
+history=1
+max-history=30
+markup=1
+actions=1
+
+# Mouse: left = open/act, middle = clear this app's group, right = dismiss
+on-button-left=invoke-default-action
+on-button-middle=dismiss-group
+on-button-right=dismiss
+
+# ── Placement ───────────────────────────────────────────────────────────────
+#  Top-right, below waybar. outer-margin + margin = 10 px from the edge,
+#  the same as Hyprland's gaps_out. Overlay layer = one list for every
+#  notification, also visible over fullscreen windows.
+anchor=top-right
+layer=overlay
+width=400
+height=180
+outer-margin=4
+margin=6
+
+# ── Look ────────────────────────────────────────────────────────────────────
+font=Inter,JetBrainsMono Nerd Font 12
+text-color=#c0caf5
+background-color=#1a1b26e6
+border-color=#7aa2f7aa
+border-size=2
+border-radius=12
+padding=14,16
+progress-color=over #7aa2f740
+
+icons=1
+max-icon-size=48
+icon-location=left
+icon-border-radius=8
+icon-path=/usr/share/icons/Papirus-Dark:/usr/share/icons/hicolor
+
+format=<b>%s</b>\n%b
+text-alignment=left
+
+# ── Urgency ─────────────────────────────────────────────────────────────────
+[urgency=low]
+border-color=#414868
+text-color=#a9b1d6
+default-timeout=3500
+
+[urgency=critical]
+border-color=#f7768e
+background-color=#1f1a24f2
+default-timeout=0
+
+# ── Groups and overflow ─────────────────────────────────────────────────────
+[grouped]
+format=<b>%s</b>  <span color="#7aa2f7">×%g</span>\n%b
+
+[hidden]
+format=<span color="#7aa2f7">+%h more</span>
+text-alignment=center
+
+# ── Do not disturb: makoctl mode -t do-not-disturb ──────────────────────────
+[mode=do-not-disturb]
+invisible=1
+
+[mode=do-not-disturb urgency=critical]
+invisible=0
+
+# ── earlyoom kill alerts (system bus → systembus-notify) ────────────────────
+#  Always visible (also in DND), above fullscreen, stays until clicked.
+[app-name="system-notify" summary="earlyoom"]
+invisible=0
+default-timeout=0
+ignore-timeout=1
+background-color=#2a1620f2
+border-color=#f7768e
+border-size=3
+text-color=#ffffff
+format=<span color="#f7768e"><b>󰍛  Out of memory: earlyoom killed a process</b></span>\n%b

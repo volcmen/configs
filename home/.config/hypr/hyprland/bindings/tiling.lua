@@ -49,22 +49,22 @@ hl.bind(mainMod .. " + SHIFT + DOWN", hl.dsp.window.swap({ direction = "d" }), {
 hl.bind(
 	mainMod .. " + minus",
 	hl.dsp.window.resize({ x = -100, y = 0, relative = true }),
-	{ description = "Expand window left" }
+	{ description = "Shrink window width" }
 )
 hl.bind(
 	mainMod .. " + equal",
 	hl.dsp.window.resize({ x = 100, y = 0, relative = true }),
-	{ description = "Shrink window left" }
+	{ description = "Grow window width" }
 )
 hl.bind(
 	mainMod .. " + SHIFT + minus",
 	hl.dsp.window.resize({ x = 0, y = -100, relative = true }),
-	{ description = "Shrink window up" }
+	{ description = "Shrink window height" }
 )
 hl.bind(
 	mainMod .. " + SHIFT + equal",
 	hl.dsp.window.resize({ x = 0, y = 100, relative = true }),
-	{ description = "Expand window down" }
+	{ description = "Grow window height" }
 )
 
 ------------------
@@ -91,20 +91,20 @@ hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.swap({ direction = "d" }), { de
 hl.bind(
 	mainMod .. " + CTRL + H",
 	hl.dsp.window.resize({ x = -100, y = 0, relative = true }),
-	{ description = "Expand window left" }
+	{ description = "Shrink window width" }
 )
 hl.bind(
 	mainMod .. " + CTRL + L",
 	hl.dsp.window.resize({ x = 100, y = 0, relative = true }),
-	{ description = "Shrink window left" }
+	{ description = "Grow window width" }
 )
 hl.bind(
 	mainMod .. " + CTRL + K",
 	hl.dsp.window.resize({ x = 0, y = -100, relative = true }),
-	{ description = "Shrink window up" }
+	{ description = "Shrink window height" }
 )
 hl.bind(
 	mainMod .. " + CTRL + J",
 	hl.dsp.window.resize({ x = 0, y = 100, relative = true }),
-	{ description = "Expand window down" }
+	{ description = "Grow window height" }
 )

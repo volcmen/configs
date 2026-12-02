@@ -14,7 +14,8 @@ run = [ 'shell -- for path in %s; do echo "file://$path"; done | pbcopy', "yank"
 
 [[mgr.prepend_keymap]]
 on = ["R","b"]
-run = "plugin m-recycle-bin"
+run = "plugin trash"
+desc = "Go to trash bin (built-in, same as g t)"
 
 [[mgr.prepend_keymap]]
 on   = [ "g", "D" ]
