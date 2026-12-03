@@ -2,3 +2,10 @@
 /board/
 /.dotfiles-test/
 /.superpowers/sdd/
+
+# Claude Code: track only the reviewed config files. Credentials, history,
+# sessions, caches and plugin data under ~/.claude must never be committed.
+/home/.claude/*
+!/home/.claude/settings.json
+!/home/.claude/keybindings.json
+!/home/.claude/statusline.py

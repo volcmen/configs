@@ -49,6 +49,12 @@ bash tests/dotfiles-test.sh test_name # one or more focused tests
 - `--target` and `DOTFILES_TARGET` change validation only. They never allow an
   install on a different platform.
 - Never commit secrets: age keys, `~/.config/sops`, tokens, or host-local state.
+- `~/.claude` is tracked through an allowlist in [`.gitignore`](.gitignore):
+  only `settings.json`, `keybindings.json`, and `statusline.py`.
+  `.credentials.json`, `history.jsonl`, `projects/`, `sessions/`, caches, and
+  plugin data stay out. Before adding another Claude file, read it in full,
+  confirm it holds no tokens, MCP credentials, or conversation content, and
+  add an explicit `!` exception for it.
 
 ## Syncing edits made on a host
 

@@ -1,4 +1,7 @@
 # app|platforms|kind|path|validator|required|tested_version
+claude|macos,arch|file|.claude/settings.json|jsonc|yes|2.1.335
+claude|macos,arch|file|.claude/keybindings.json|jsonc|yes|2.1.335
+claude|macos,arch|file|.claude/statusline.py|python|yes|2.1.335
 clipboard|macos,arch|file|.local/bin/dotfiles-copy|shell|yes|1
 fish|macos,arch|file|.config/fish/config.fish|fish|yes|4.8.1
 fish|macos,arch|file|.config/fish/functions/y.fish|fish|yes|4.8.1
