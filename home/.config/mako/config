@@ -1,30 +1,23 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  mako 1.11 — TokyoNight, matched to waybar (Inter, #1a1b26, #7aa2f7)
-#  Docs: man 5 mako · makoctl(1)
-#  Later sections override earlier ones, so the order below matters.
-#  Previous config: config.bak-earlyoom-20261202
+#  Docs: man 5 mako · makoctl(1) · apply with: makoctl reload
+#  Only non-default values are set. Built-in defaults that apply here:
+#    sort=-time  history=1  markup=1  actions=1  icons=1  anchor=top-right
+#    border-size=2  icon-location=left  text-alignment=left  format=<b>%s</b>\n%b
+#    left click = default action, right click / tap = dismiss
+#  Sections are matched top to bottom; the last match wins, so order matters.
 # ─────────────────────────────────────────────────────────────────────────────
 
-# ── Behaviour ────────────────────────────────────────────────────────────────
-sort=-time
+# ── Behaviour ───────────────────────────────────────────────────────────────
 max-visible=4
+max-history=30
 group-by=app-name,summary
 default-timeout=6000
-history=1
-max-history=30
-markup=1
-actions=1
-
-# Mouse: left = open/act, middle = clear this app's group, right = dismiss
-on-button-left=invoke-default-action
 on-button-middle=dismiss-group
-on-button-right=dismiss
 
 # ── Placement ───────────────────────────────────────────────────────────────
-#  Top-right, below waybar. outer-margin + margin = 10 px from the edge,
-#  the same as Hyprland's gaps_out. Overlay layer = one list for every
-#  notification, also visible over fullscreen windows.
-anchor=top-right
+#  Below waybar. outer-margin + margin = 10 px from the edge, the same as
+#  Hyprland's gaps_out. The overlay layer also shows above fullscreen windows.
 layer=overlay
 width=400
 height=180
@@ -36,19 +29,14 @@ font=Inter,JetBrainsMono Nerd Font 12
 text-color=#c0caf5
 background-color=#1a1b26e6
 border-color=#7aa2f7aa
-border-size=2
 border-radius=12
 padding=14,16
 progress-color=over #7aa2f740
 
-icons=1
 max-icon-size=48
-icon-location=left
 icon-border-radius=8
-icon-path=/usr/share/icons/Papirus-Dark:/usr/share/icons/hicolor
-
-format=<b>%s</b>\n%b
-text-alignment=left
+#  hicolor and /usr/share/pixmaps are always searched as well.
+icon-path=/usr/share/icons/Papirus-Dark
 
 # ── Urgency ─────────────────────────────────────────────────────────────────
 [urgency=low]
@@ -70,14 +58,19 @@ format=<span color="#7aa2f7">+%h more</span>
 text-alignment=center
 
 # ── Do not disturb: makoctl mode -t do-not-disturb ──────────────────────────
+#  Critical notifications still show. Only the first one of a group is
+#  unhidden, so grouping keeps working while DND is on.
 [mode=do-not-disturb]
 invisible=1
 
-[mode=do-not-disturb urgency=critical]
+[mode=do-not-disturb urgency=critical !grouped]
+invisible=0
+
+[mode=do-not-disturb urgency=critical group-index=0]
 invisible=0
 
 # ── earlyoom kill alerts (system bus → systembus-notify) ────────────────────
-#  Always visible (also in DND), above fullscreen, stays until clicked.
+#  Every kill is shown, also during DND, and stays until clicked.
 [app-name="system-notify" summary="earlyoom"]
 invisible=0
 default-timeout=0

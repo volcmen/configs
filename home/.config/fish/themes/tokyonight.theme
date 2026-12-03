@@ -1,0 +1,106 @@
+# name: 'Tokyo Night'
+# url: 'https://github.com/folke/tokyonight.nvim/tree/main/extras/fish_themes'
+# Night palette for dark terminals, Day palette for light ones. Since fish 4.3, the section is picked
+# automatically from $fish_terminal_color_theme ([unknown] = Night). Colours match kitty/starship.
+
+[dark]
+# preferred_background: 1a1b26
+fish_color_normal c0caf5
+fish_color_command 7dcfff
+fish_color_builtin 7aa2f7
+fish_color_function 7dcfff
+fish_color_keyword bb9af7
+fish_color_quote e0af68
+fish_color_redirection c0caf5
+fish_color_end ff9e64
+fish_color_option bb9af7
+fish_color_error f7768e
+fish_color_param 9d7cd8
+fish_color_valid_path --underline
+fish_color_comment 565f89
+fish_color_selection --background=283457
+fish_color_search_match --background=283457
+fish_color_operator 9ece6a
+fish_color_escape bb9af7
+fish_color_autosuggestion 565f89
+fish_color_cancel f7768e --reverse
+fish_color_cwd 7aa2f7
+fish_color_cwd_root f7768e
+fish_color_user 9ece6a
+fish_color_host 7dcfff
+fish_color_host_remote e0af68
+fish_color_status f7768e
+fish_color_history_current --bold
+fish_pager_color_progress 565f89
+fish_pager_color_prefix 7dcfff --bold
+fish_pager_color_completion c0caf5
+fish_pager_color_description 565f89
+fish_pager_color_selected_background --background=283457
+
+[light]
+# preferred_background: e1e2e7
+fish_color_normal 3760bf
+fish_color_command 007197
+fish_color_builtin 2e7de9
+fish_color_function 007197
+fish_color_keyword 9854f1
+fish_color_quote 8c6c3e
+fish_color_redirection 3760bf
+fish_color_end b15c00
+fish_color_option 9854f1
+fish_color_error f52a65
+fish_color_param 7847bd
+fish_color_valid_path --underline
+fish_color_comment 848cb5
+fish_color_selection --background=b7c1e3
+fish_color_search_match --background=b7c1e3
+fish_color_operator 587539
+fish_color_escape 9854f1
+fish_color_autosuggestion 848cb5
+fish_color_cancel f52a65 --reverse
+fish_color_cwd 2e7de9
+fish_color_cwd_root f52a65
+fish_color_user 587539
+fish_color_host 007197
+fish_color_host_remote 8c6c3e
+fish_color_status f52a65
+fish_color_history_current --bold
+fish_pager_color_progress 848cb5
+fish_pager_color_prefix 007197 --bold
+fish_pager_color_completion 3760bf
+fish_pager_color_description 848cb5
+fish_pager_color_selected_background --background=b7c1e3
+
+[unknown]
+# preferred_background: 1a1b26
+fish_color_normal c0caf5
+fish_color_command 7dcfff
+fish_color_builtin 7aa2f7
+fish_color_function 7dcfff
+fish_color_keyword bb9af7
+fish_color_quote e0af68
+fish_color_redirection c0caf5
+fish_color_end ff9e64
+fish_color_option bb9af7
+fish_color_error f7768e
+fish_color_param 9d7cd8
+fish_color_valid_path --underline
+fish_color_comment 565f89
+fish_color_selection --background=283457
+fish_color_search_match --background=283457
+fish_color_operator 9ece6a
+fish_color_escape bb9af7
+fish_color_autosuggestion 565f89
+fish_color_cancel f7768e --reverse
+fish_color_cwd 7aa2f7
+fish_color_cwd_root f7768e
+fish_color_user 9ece6a
+fish_color_host 7dcfff
+fish_color_host_remote e0af68
+fish_color_status f7768e
+fish_color_history_current --bold
+fish_pager_color_progress 565f89
+fish_pager_color_prefix 7dcfff --bold
+fish_pager_color_completion c0caf5
+fish_pager_color_description 565f89
+fish_pager_color_selected_background --background=283457

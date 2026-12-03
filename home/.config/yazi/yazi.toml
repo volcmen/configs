@@ -1,0 +1,17 @@
+#:schema https://yazi-rs.github.io/schemas/yazi.json
+# Only overrides are kept here; everything else comes from the built-in preset.
+# Preset: https://github.com/sxyazi/yazi/blob/main/yazi-config/preset/yazi-default.toml
+
+[mgr]
+sort_by = "natural" # file2 before file10
+
+[preview]
+image_delay = 0    # kitty sends images over shared memory, so no debounce is needed
+max_width   = 1400 # sharper images on the 3440x1440 display, especially with T (max preview)
+max_height  = 1400
+
+[plugin]
+prepend_fetchers = [
+	{ url = "*",  run = "git", group = "git" },
+	{ url = "*/", run = "git", group = "git" },
+]

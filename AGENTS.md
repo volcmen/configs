@@ -81,10 +81,20 @@ file.
 
 - Clipboard: call [`dotfiles-copy`](home/.local/bin/dotfiles-copy), which uses
   `pbcopy` or `wl-copy`, whichever is installed. Do not hard-code either in
-  shared files. Yazi is the exception: it uses its own `for = "linux"` /
+  shared files. Zellij sets no `copy_command` and copies through OSC 52, which
+  kitty accepts on both platforms. Yazi uses its own `for = "linux"` /
   `for = "macos"` keymap selectors.
-- Fish: guard optional tools with `command -q` and optional paths with
-  `test -d`. Keep `~/.local/bin` on `PATH` so `dotfiles-copy` resolves.
+- Session environment: on Arch, `~/.config/uwsm/env` sets `PATH`, `EDITOR`, and
+  `BUN_INSTALL` for the whole Hyprland session. macOS has no uwsm, so
+  [`conf.d/00-macos-env.fish`](home/.config/fish/conf.d/00-macos-env.fish) sets
+  the same there (Homebrew, `~/.local/bin`, sops). Change both together.
+- Fish: guard optional tools with `command -q`, in `config.fish` and in the
+  wrapper functions (`ls`, `tree`, `ll`, `cat` fall back to the plain command).
+- Kitty: shared settings go in `kitty.conf`; macOS-only ones (font size,
+  `shell fish`, `macos_option_as_alt`) go in
+  [`kitty/macos.conf`](home/.config/kitty/macos.conf), which the last line of
+  `kitty.conf` loads with `globinclude ${KITTY_OS}.conf`. Linux has no
+  override file.
 - Keep Arch-only files (Hyprland, Waybar, Mako, UWSM, Fuzzel, portals) marked
   `arch` in the manifest.
 - Yazi plugins are pinned in `home/.config/yazi/package.toml` and installed with

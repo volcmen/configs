@@ -1,23 +1,29 @@
-[[mgr.prepend_keymap]]
-on  = "M"
-run = "plugin mount"
+#:schema https://yazi-rs.github.io/schemas/keymap.json
+# Only additions and overrides; the preset lives at
+# https://github.com/sxyazi/yazi/blob/main/yazi-config/preset/keymap-default.toml
 
-[[mgr.prepend_keymap]]
-on  = "y"
-for = "linux"
-run = [ 'shell -- for path in %s; do echo "file://$path"; done | wl-copy -t text/uri-list', "yank" ]
+[mgr]
+prepend_keymap = [
+	# Navigation
+	{ on = "l",          run = "plugin smart-enter", desc = "Enter directory or open file" },
+	{ on = [ "g", "D" ], run = "cd ~/Development",   desc = "Go to ~/Development" },
+	{ on = [ "g", "r" ], run = 'shell -- root=$(git rev-parse --show-toplevel 2>/dev/null) && ya emit cd "$root"', desc = "Go to Git repository root" },
 
-[[mgr.prepend_keymap]]
-on  = "y"
-for = "macos"
-run = [ 'shell -- for path in %s; do echo "file://$path"; done | pbcopy', "yank" ]
+	# Yank, and also put the files on the Wayland clipboard as a text/uri-list
+	# (RFC 2483: percent-encoded, CRLF-separated) so GUI apps can paste them.
+	{ on = "y", for = "linux", run = [
+		'''shell -- jq -njr '$ARGS.positional[] | "file://" + (split("/") | map(@uri) | join("/")) + "\r\n"' --args %s | wl-copy -t text/uri-list''',
+		"yank",
+	], desc = "Yank selected files (copy) and copy them to the system clipboard" },
+	# macOS: pbcopy takes plain text only, so copy one file:// URL per line.
+	{ on = "y", for = "macos", run = [
+		'shell -- for path in %s; do echo "file://$path"; done | pbcopy',
+		"yank",
+	], desc = "Yank selected files (copy) and copy their URLs to the clipboard" },
 
-[[mgr.prepend_keymap]]
-on = ["R","b"]
-run = "plugin trash"
-desc = "Go to trash bin (built-in, same as g t)"
-
-[[mgr.prepend_keymap]]
-on   = [ "g", "D" ]
-run  = "cd ~/Development"
-desc = "Go ~/Development"
+	# Tools
+	{ on = "!",          run = 'shell "$SHELL" --block',        desc = "Open $SHELL here" },
+	{ on = "M",          run = "plugin mount",                  desc = "Mount manager" },
+	{ on = "T",          run = "plugin toggle-pane max-preview", desc = "Maximize or restore the preview pane" },
+	{ on = [ "c", "m" ], run = "plugin chmod",                  desc = "Chmod selected files" },
+]

@@ -1,52 +1,42 @@
-# Set default terminal and editor
-. ~/.config/uwsm/default
+# Session environment, sourced (POSIX sh) by uwsm's env preloader after /etc/profile and
+# ~/.profile — `man uwsm`. Everything launched in Hyprland inherits it, kitty/fish included.
+# Interactive-only shell settings (pagers, fzf) stay in fish/config.fish.
+# HYPR*/AQ_* vars would go in env-hyprland; uwsm sets XDG_* itself.
+#
+# Not needed on this setup (checked 2026-12 with uwsm 0.27, Hyprland 0.57, a single RTX 4080):
+#   LIBVA_DRIVER_NAME, __GLX_VENDOR_LIBRARY_NAME  libva and glvnd pick nvidia on their own
+#   QT_WAYLAND_DISABLE_WINDOWDECORATION          Hyprland negotiates server-side via xdg-decoration
+#   ELECTRON_OZONE_PLATFORM_HINT                 ignored since Electron 38; Wayland is the default
+#   SDL_VIDEODRIVER, GDK_BACKEND, QT_QPA_PLATFORM  SDL3, GTK and Qt6 already prefer Wayland
 
-######## Toolkit Backend Variables ########
+# Without BUN_INSTALL, system bun puts global bins in ~/.cache/.bun/bin.
+export BUN_INSTALL="$HOME/.bun"
 
-# See https://wiki.hypr.land/Configuring/Environment-variables/#toolkit-backend-variables
+# User bins first, then drop duplicates: ly and uwsm both source ~/.profile, which prepends
+# ~/.local/bin unconditionally.
+__path=
+__add() { case ":$__path:" in *":$1:"*) ;; *) __path="${__path:+$__path:}$1" ;; esac; }
+for __dir in "$HOME/.local/bin" "$BUN_INSTALL/bin" "$HOME/go/bin"; do __add "$__dir"; done
+__rest="$PATH:"
+while [ -n "$__rest" ]; do
+	__dir="${__rest%%:*}"
+	__rest="${__rest#*:}"
+	[ -n "$__dir" ] && __add "$__dir"
+done
+export PATH="$__path"
+unset -f __add
+unset __path __rest __dir
 
-# export GDK_BACKEND="wayland x11 *"
-# export QT_QPA_PLATFORM="wayland;xcb"
-export SDL_VIDEODRIVER=wayland
-
-
-######## XDG Specifications ########
-
-# See https://wiki.hypr.land/Configuring/Environment-variables/#xdg-specifications
-
-
-
-######## Qt Variables ########
-
-# See https://wiki.hypr.land/Configuring/Environment-variables/#qt-variables
-
-export QT_WAYLAND_DISABLE_WINDOWDECORATION=1 # Disables window decorations on Qt applications
-
-######## NVIDIA Specific ########
-
-# See https://wiki.hypr.land/Configuring/Environment-variables/#nvidia-specific
-
-export __GLX_VENDOR_LIBRARY_NAME=nvidia # GLX vendor for XWayland apps
-export LIBVA_DRIVER_NAME=nvidia # Hardware acceleration on NVIDIA GPUs
-
-
-######## Theming Related Variables ########
-
-# See https://wiki.hypr.land/Configuring/Environment-variables/#theming-related-variables
-
-export XCURSOR_THEME="Bibata-Modern-Classic"
-export XCURSOR_SIZE=24
-
-
-######## Other Applications ########
-
-# Firefox
-
-# Electron
-export ELECTRON_OZONE_PLATFORM_HINT=auto
-
-# Fixes for the fonts
-export FREETYPE_PROPERTIES="autofitter:no-stem-darkening=0 autofitter:darkening-parameters=500,0,1000,500,2500,500,4000,0 cff:no-stem-darkening=0 type1:no-stem-darkening=0 t1cid:no-stem-darkening=0"
+export EDITOR=nvim
 
 # Rootless Docker
-export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock
+export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
+
+# Cursor for clients that draw their own (XWayland, apps without cursor-shape-v1). Bibata is
+# XCursor-only, so Hyprland falls back to these too. The size is not a default: unset, libXcursor
+# scales it from screen DPI and height.
+export XCURSOR_THEME=Bibata-Modern-Classic
+export XCURSOR_SIZE=24
+
+# Font rendering: stem darkening for all FreeType drivers
+export FREETYPE_PROPERTIES="autofitter:no-stem-darkening=0 autofitter:darkening-parameters=500,0,1000,500,2500,500,4000,0 cff:no-stem-darkening=0 type1:no-stem-darkening=0 t1cid:no-stem-darkening=0"

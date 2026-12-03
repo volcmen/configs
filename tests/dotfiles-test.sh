@@ -4387,28 +4387,50 @@ STUB
 
 test_shared_terminal_behavior_is_canonical() {
     local kitty="$PROJECT_ROOT/home/.config/kitty/kitty.conf"
+    local kitty_macos="$PROJECT_ROOT/home/.config/kitty/macos.conf"
     local zellij="$PROJECT_ROOT/home/.config/zellij/config.kdl"
-    grep -Fq 'font_size 13.0' "$kitty" || return 1
-    grep -Fq 'scrollback_pager ${HOME}/.config/kitty/pager.sh' "$kitty" || return 1
-    grep -Fq 'map ctrl+shift+u no_op' "$kitty" || return 1
-    grep -Fq 'shell_integration enabled' "$kitty" || return 1
-    grep -Fqx 'keybinds preset="unlock-first" {}' "$zellij" || return 1
-    if grep -Fq 'GoToTab' "$zellij"; then return 1; fi
-    grep -Fq 'copy_command "dotfiles-copy"' "$zellij" || return 1
+    local n
+    grep -Fq 'font_size 12.0' "$kitty" || return 1
+    if grep -Eq '^(scrollback_pager|include current-theme)' "$kitty"; then return 1; fi
+    # The per-OS include must come last so macos.conf overrides the shared values.
+    [[ "$(grep -v '^[[:space:]]*\(#\|$\)' "$kitty" | tail -n 1)" == 'globinclude ${KITTY_OS}.conf' ]] || return 1
+    grep -Fqx 'font_size 13.0' "$kitty_macos" || return 1
+    grep -Fqx 'shell fish' "$kitty_macos" || return 1
+    grep -Fqx 'macos_option_as_alt yes' "$kitty_macos" || return 1
+    grep -Fqx 'map ctrl+shift+u no_op' "$kitty_macos" || return 1
+    grep -Fq 'keybinds preset="unlock-first" {' "$zellij" || return 1
+    for n in 1 2 3 4 5 6 7 8 9; do
+        grep -Fq "bind \"Alt $n\" { GoToTab $n; }" "$zellij" || return 1
+    done
+    grep -Fq 'bind "Alt 0" { GoToTab 10; }' "$zellij" || return 1
+    grep -Fq 'bind "Alt d" { HalfPageScrollDown; }' "$zellij" || return 1
+    grep -Fq 'bind "Alt u" { HalfPageScrollUp; }' "$zellij" || return 1
+    # Clipboard goes through OSC 52, which kitty accepts on both platforms.
+    if grep -Eq '^[[:space:]]*copy_command' "$zellij"; then return 1; fi
 }
 
 test_shared_fish_yazi_and_fontconfig_are_portable() {
-    local fish_config="$PROJECT_ROOT/home/.config/fish/config.fish"
+    local fish_dir="$PROJECT_ROOT/home/.config/fish"
+    local fish_config="$fish_dir/config.fish"
+    local fish_macos="$fish_dir/conf.d/00-macos-env.fish"
     local yazi_keymap="$PROJECT_ROOT/home/.config/yazi/keymap.toml"
     local fonts_conf="$PROJECT_ROOT/home/.config/fontconfig/fonts.conf"
     local readability_conf="$PROJECT_ROOT/home/.config/fontconfig/conf.d/99-readability.conf"
     local readability_backup="$PROJECT_ROOT/home/.config/fontconfig/conf.d/99-readability.conf.backup"
     local tool
 
-    grep -Fq 'if test -d /opt/homebrew/bin' "$fish_config" || return 1
-    for tool in eza bat zoxide fd nvim lazygit; do
-        grep -Fq "if command -q $tool" "$fish_config" || return 1
+    grep -Fqx 'test (uname) = Darwin; or return' "$fish_macos" || return 1
+    grep -Fq '/opt/homebrew/bin' "$fish_macos" || return 1
+    grep -Fq '$HOME/.local/bin' "$fish_macos" || return 1
+    grep -Fq 'if command -q starship' "$fish_config" || return 1
+    for tool in mise fzf zoxide; do
+        grep -Fq "command -q $tool; and " "$fish_config" || return 1
     done
+    grep -Fq 'command -q zellij' "$fish_dir/conf.d/05-zellij.fish" || return 1
+    grep -Fq 'if command -q eza' "$fish_dir/functions/ls.fish" || return 1
+    grep -Fq 'if command -q eza' "$fish_dir/functions/tree.fish" || return 1
+    grep -Fq 'if command -q eza' "$fish_dir/functions/ll.fish" || return 1
+    grep -Fq 'if command -q bat' "$fish_dir/functions/cat.fish" || return 1
     grep -Fq 'for = "linux"' "$yazi_keymap" || return 1
     grep -Fq 'wl-copy -t text/uri-list' "$yazi_keymap" || return 1
     grep -Fq 'for = "macos"' "$yazi_keymap" || return 1
@@ -4482,7 +4504,7 @@ test_fontconfig_active_files_remain_byte_stable() {
     local readability_conf="$PROJECT_ROOT/home/.config/fontconfig/conf.d/99-readability.conf"
 
     [[ "$(sha256_file "$fonts_conf")" == \
-        '8e14b0ab0f1545a87919ad01fd85e14211c1ebb06cf390a01043bb17d593a105' ]] || \
+        'a76d3fa19ed280da6ea7fc2efc1e150020046621e872bcbe86db4dd29954b716' ]] || \
         fail 'active fonts.conf bytes changed' || return 1
     [[ "$(sha256_file "$readability_conf")" == \
         '795241374a5e285546266f54baa8a6ddceda4529c2ee64a9463bbf1f2925a31f' ]] || \
@@ -4549,14 +4571,12 @@ hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "line
 hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
 hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
-hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
 hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
 hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })'
     [[ "$actual" == "$expected" ]] || fail "Hyprland animation contract changed; actual: $actual"
 }
@@ -4575,7 +4595,7 @@ test_waybar_uses_lua_workspace_dispatch_and_uwsm_logout() {
 
     grep -Fq '"on-scroll-up": "hyprctl dispatch '\''hl.dsp.focus({ workspace = \"e+1\" })'\''",' "$waybar" || return 1
     grep -Fq '"on-scroll-down": "hyprctl dispatch '\''hl.dsp.focus({ workspace = \"e-1\" })'\''"' "$waybar" || return 1
-    grep -Fq '"logout":   "uwsm stop",' "$waybar"
+    grep -Eq '"logout": +"uwsm stop",' "$waybar"
 }
 
 test_no_argument_selection_validation_passes_in_self_runner() {

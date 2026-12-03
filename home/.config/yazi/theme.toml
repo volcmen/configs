@@ -1,0 +1,7 @@
+#:schema https://yazi-rs.github.io/schemas/theme.json
+# The preset UI uses ANSI colours, so it already follows kitty's Tokyo Night palette
+# and switches with it. These local flavors add matching code-preview highlighting only.
+
+[flavor]
+dark  = "tokyonight-night"
+light = "tokyonight-day"

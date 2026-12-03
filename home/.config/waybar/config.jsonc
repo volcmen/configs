@@ -1,29 +1,24 @@
-// -*- mode: jsonc -*-
-// Migrated from ashell config.toml
+// Waybar 0.16 · Hyprland (Lua config) · Tokyo Night
+// Reference: `man waybar` and `man waybar-<module>`. Only non-default values are set here.
 {
     "layer": "top",
-    "position": "top",
-    "spacing": 8,
     "height": 39,
+    "spacing": 8,
+    "blur": true,                     // ext-background-effect-v1; pairs with the translucent bar in style.css
+    "reload_style_on_change": true,
 
-    "modules-left": [
-        "hyprland/window"
-    ],
-    "modules-center": [
-        "cpu",
-        "memory",
-        "hyprland/workspaces",
-        "clock"
-    ],
+    "modules-left": ["hyprland/window"],
+    "modules-center": ["cpu", "memory", "hyprland/workspaces", "clock"],
     "modules-right": [
         "tray",
+        "gamemode",
         "privacy",
+        "systemd-failed-units",
         "hyprland/language",
         "idle_inhibitor",
-        "pulseaudio",
+        "wireplumber",
         "bluetooth",
         "network",
-        "custom/vpn",
         "custom/power"
     ],
 
@@ -31,75 +26,55 @@
 
     "hyprland/window": {
         "max-length": 50,
-        "separate-outputs": true,
-        "format": "{title}"
+        "icon": true,
+        "icon-size": 16
     },
 
     // ── Center ────────────────────────────────────────────────────────────────
 
     "cpu": {
         "format": "  {usage}%",
-        "interval": 10,
-        "min-length": 8,
-        "max-length": 8,
-        "states": {
-            "warning": 60,
-            "critical": 85
-        },
-        "tooltip": true,
-        "tooltip-format": "CPU\nUsage: {usage}%\nLoad: {load}\nAvg freq: {avg_frequency} GHz\nMax freq: {max_frequency} GHz"
+        "states": { "warning": 60, "critical": 85 },
+        "tooltip-format": "CPU {usage}%\nLoad {load1} · {load5} · {load15}\nFreq {avg_frequency} GHz avg · {max_frequency} GHz max"
     },
 
     "memory": {
         "format": "󰍛 {percentage}%",
-        "interval": 30,
-        "min-length": 8,
-        "max-length": 8,
-        "states": {
-            "warning": 70,
-            "critical": 90
-        },
-        "tooltip-format": "Memory\nUsed: {used:0.1f} GiB / {total:0.1f} GiB\nAvailable: {avail:0.1f} GiB\nSwap: {swapUsed:0.1f} GiB / {swapTotal:0.1f} GiB"
+        "states": { "warning": 70, "critical": 90 },
+        "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB ({avail:0.1f} GiB free)\nSwap {swapUsed:0.1f} / {swapTotal:0.1f} GiB"
     },
 
     "hyprland/workspaces": {
-        "all-outputs": true,
-        "sort-by": "number",
-        "move-to-monitor": true,
-        "persistent-workspaces": {
-            "*": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-        },
         "format": "{id} {windows}",
-        "format-window-separator": " ",
+        "persistent-workspaces": { "*": 10 },
         "window-rewrite-default": "󰣆",
+        "window-rewrite-group-threshold": 2,   // 3× kitty → "×3"
+        // Rules are full-match regexes against the window class (`hyprctl clients`).
         "window-rewrite": {
-            "class<(kitty|foot|alacritty|wezterm|ghostty|gnome-terminal|org.wezfurlong.wezterm)>": "",
-            "class<(firefox|chromium|google-chrome|brave-browser|zen|librewolf|floorp|opera)>": "",
-            "class<(code|codium|cursor|zed|antigravity|jetbrains-.*|android-studio)>": "󰨞",
-            "class<(yazi|thunar|org.gnome.Nautilus|dolphin|pcmanfm|nemo)>": "",
-            "class<(org.telegram.desktop|TelegramDesktop|discord|vesktop|Slack|slack|Element|signal|Signal)>": "󰭹",
-            "class<(spotify|mpv|vlc|spotify_player|rhythmbox|celluloid)>": "󰎆",
-            "class<(steam|lutris|heroic|com.heroicgameslauncher.hgl)>": "",
-            "class<(obsidian|md\\.obsidian\\.Obsidian|org.gnome.TextEditor|gedit|libreoffice.*|org.pwmt.zathura)>": "󱂬",
-            "class<(waybar|rofi|wofi|xwaylandvideobridge|polkit-gnome-authentication-agent-1)>": ""
+            "class<(kitty|foot|Alacritty|com\\.mitchellh\\.ghostty|org\\.wezfurlong\\.wezterm)>": "",
+            "class<(zen|chromium|firefox|brave-browser|google-chrome|Tor Browser)>": "",
+            "class<(code|cursor|Godot|jetbrains-.*|ghidra-.*)>": "󰨞",
+            "class<(blender|com\\.obsproject\\.Studio)>": "󰂫",
+            "class<(yazi|org\\.gnome\\.Nautilus|thunar|org\\.kde\\.dolphin)>": "",
+            "class<(org\\.telegram\\.desktop|discord|vesktop|Slack|signal)>": "󰭹",
+            "class<(mpv|vlc|spotify|org\\.gnome\\.Loupe)>": "󰎆",
+            "class<(steam|steam_app_\\d+|gamescope|org\\.prismlauncher\\.PrismLauncher|com\\.usebottles\\.bottles)>": "",
+            "class<(obsidian|org\\.gnome\\.Evince|com\\.bilingify\\.readest|org\\.pwmt\\.zathura|libreoffice-.*)>": "󱂬",
+            "class<(org\\.qbittorrent\\.qBittorrent|virt-manager|org\\.coolercontrol\\.CoolerControl)>": "󰒓",
+            "class<hyprpolkitagent>": ""
         },
+        // Scroll up = next. Custom commands are passed to Hyprland verbatim, so they need Lua dispatch syntax.
         "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
         "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'"
     },
 
     "clock": {
-        // Hover for the calendar; scroll to browse months; click for Google Calendar.
-        // https://github.com/Alexays/Waybar/wiki/Module:-Clock
         "format": "{:%a %d %b • %I:%M %p}",
-        "locale": "en_US.UTF-8",
-        "tooltip-format": "<span font_family='JetBrainsMono Nerd Font' size='11pt'>{calendar}</span>\n\n<small>Scroll to browse months · Click for Google Calendar</small>",
+        "tooltip-format": "<span font_family='JetBrainsMono Nerd Font' size='11pt'>{calendar}</span>\n\n<small>Scroll: months · Right-click: today · Click: Google Calendar</small>",
         "on-click": "xdg-open https://calendar.google.com/",
         "smooth-scrolling-threshold": 2.0,
         "calendar": {
-            "mode": "month",
-            "first-day-of-week": 0,
-            "on-scroll": 1,
-            // Waybar resolves these calendar classes to colors from style.css.
+            // class='…' spans take their colour from #clock.calendar-* in style.css
             "format": {
                 "months": "<span class='months'><b>{}</b></span>",
                 "days": "<span class='days'>{}</span>",
@@ -108,6 +83,7 @@
             }
         },
         "actions": {
+            "on-click-right": "shift_reset",
             "on-scroll-up": "shift_down",
             "on-scroll-down": "shift_up"
         }
@@ -116,14 +92,18 @@
     // ── Right ─────────────────────────────────────────────────────────────────
 
     "tray": {
-        "spacing": 8,
-        "icon-size": 16
+        "icon-size": 16,
+        "spacing": 8
+    },
+
+    // Hidden unless a game runs under Feral GameMode.
+    "gamemode": {
+        "use-icon": false
     },
 
     "privacy": {
-        "icon-spacing": 6,
         "icon-size": 14,
-        "transition-duration": 250,
+        "icon-spacing": 6,
         "modules": [
             { "type": "screenshare" },
             { "type": "audio-in" }
@@ -131,6 +111,11 @@
         "ignore": [
             { "type": "audio-in", "name": "am8_adaptive.capture" }
         ]
+    },
+
+    // Hidden while no system or user unit has failed; the tooltip lists the failures.
+    "systemd-failed-units": {
+        "format": "󰀦 {nr_failed}"
     },
 
     "hyprland/language": {
@@ -145,63 +130,61 @@
             "activated": "󰅶",
             "deactivated": "󰾪"
         },
-        "tooltip-format-activated": "Idle inhibitor: ON",
-        "tooltip-format-deactivated": "Idle inhibitor: OFF"
+        "tooltip-format-activated": "Idle inhibitor: on",
+        "tooltip-format-deactivated": "Idle inhibitor: off"
     },
 
-    "pulseaudio": {
+    "wireplumber": {
         "format": "{icon} {volume}%",
         "format-muted": "󰝟 muted",
-        "format-icons": {
-            "default": ["󰕿", "󰖀", "󰕾"]
-        },
+        "format-icons": ["󰕿", "󰖀", "󰕾"],
         "scroll-step": 5,
         "on-click": "kitty -1 wiremix --tab output",
         "on-click-right": "kitty -1 wiremix --tab input",
-        "tooltip-format": "{desc} — {volume}%"
+        "on-click-middle": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "tooltip-format": "{node_name} · {volume}%"
     },
 
     "bluetooth": {
-        "format": "󰂯 {status}",
+        "format-on": "󰂯",
+        "format-off": "󰂲",
+        "format-disabled": "󰂲",
+        "format-no-controller": "",
         "format-connected": "󰂱 {device_alias}",
         "format-connected-battery": "󰂱 {device_alias} {device_battery_percentage}%",
-        "format-off": "󰂲",
-        "on-click": "kitty -1 bluetui",
-        "tooltip-format": "{controller_alias}\n{num_connections} connected"
+        "tooltip-format": "{controller_alias}: {status}",
+        "tooltip-format-connected": "{controller_alias}: {num_connections} connected\n\n{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "tooltip-format-enumerate-connected-battery": "{device_alias} · {device_battery_percentage}%",
+        "on-click": "kitty -1 bluetui"
     },
 
     "network": {
-        "format-wifi": "󰤨 {signalStrength}%",
+        "interval": 5,                       // refresh rate of the bandwidth figures in the tooltip
         "format-ethernet": "󰈀",
-        "format-disconnected": "󰤭 offline",
+        "format-wifi": "{icon} {signalStrength}%",
+        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
         "format-linked": "󰤫 no IP",
-        "tooltip": true,
-        "tooltip-format-wifi": "{essid}\n{signalStrength}% signal\n{ipaddr}/{cidr}",
-        "tooltip-format-ethernet": "{ifname}\n{ipaddr}/{cidr}\n{bandwidthUpBytes} up · {bandwidthDownBytes} down",
+        "format-disconnected": "󰤭 offline",
+        "format-disabled": "󰤮",
+        "tooltip-format-ethernet": "{ifname} · {ipaddr}/{cidr}\n󰁅 {bandwidthDownBytes}  󰁝 {bandwidthUpBytes}",
+        "tooltip-format-wifi": "{essid} · {signalStrength}% · {frequency} GHz\n{ipaddr}/{cidr}\n󰁅 {bandwidthDownBytes}  󰁝 {bandwidthUpBytes}",
+        "tooltip-format-linked": "{ifname}: no IP assigned",
         "tooltip-format-disconnected": "No network connection",
-        "tooltip-format-linked": "{ifname} — no IP assigned",
+        "tooltip-format-disabled": "Wi-Fi blocked by rfkill",
         "on-click": "kitty -1 nmtui"
     },
 
-    // VPN indicator via NetworkManager — mirrors ashell's Vpn indicator
-    "custom/vpn": {
-        "exec": "nmcli -t -f TYPE,STATE con show --active 2>/dev/null | grep -Eq '^(vpn|wireguard):activated' && echo '󰒄 VPN' || echo ''",
-        "interval": 5,
-        "on-click": "kitty -1 nmtui",
-        "tooltip": false
-    },
-
-    // Power menu popup — click opens GTK menu with all power options
     "custom/power": {
         "format": "󰐥",
         "tooltip": false,
         "menu": "on-click",
         "menu-file": "~/.config/waybar/power-menu.xml",
         "menu-actions": {
-            "lock":     "loginctl lock-session",
-            "suspend":  "systemctl suspend",
-            "logout":   "uwsm stop",
-            "reboot":   "systemctl reboot",
+            "lock": "loginctl lock-session",
+            "suspend": "systemctl suspend",
+            "logout": "uwsm stop",
+            "reboot": "systemctl reboot",
             "shutdown": "systemctl poweroff"
         }
     }

@@ -1,22 +1,11 @@
-----------------
----- INPUT ----
-----------------
-
--- https://wiki.hypr.land/Configuring/Variables/#input
+-- https://wiki.hypr.land/configuring/core/config-options/#input
 hl.config({
 	input = {
 		kb_layout = "us,ru",
-		kb_variant = "",
-		kb_model = "",
-		kb_options = "",
-		kb_rules = "",
-
 		repeat_rate = 50,
 		repeat_delay = 200,
-		follow_mouse = 1,
-		sensitivity = 0,
 
-		touchpad = {
+		touchpad = { -- Magic Trackpad
 			natural_scroll = true,
 			tap_to_click = false,
 			clickfinger_behavior = true,
@@ -25,9 +14,4 @@ hl.config({
 	},
 })
 
--- https://wiki.hypr.land/Configuring/Gestures
-hl.gesture({
-	fingers = 3,
-	direction = "horizontal",
-	action = "workspace",
-})
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })

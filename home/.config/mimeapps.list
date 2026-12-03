@@ -1,33 +1,69 @@
-[Default Applications]
-x-scheme-handler/http=zen.desktop
-x-scheme-handler/https=zen.desktop
-x-scheme-handler/chrome=zen.desktop
-text/html=zen.desktop
-application/x-extension-htm=zen.desktop
-application/x-extension-html=zen.desktop
-application/x-extension-shtml=zen.desktop
-application/xhtml+xml=zen.desktop
-application/x-extension-xhtml=zen.desktop
-application/x-extension-xht=zen.desktop
-text/plain=dev.zed.Zed.desktop
-text/markdown=dev.zed.Zed.desktop
-application/pdf=org.gnome.Evince.desktop
-image/png=org.gnome.Loupe.desktop
-image/jpeg=org.gnome.Loupe.desktop
-image/webp=org.gnome.Loupe.desktop
-image/gif=org.gnome.Loupe.desktop
-image/tiff=org.gnome.Loupe.desktop
-x-scheme-handler/claude-cli=claude-code-url-handler.desktop
-x-scheme-handler/jackify=com.jackify.app.desktop
+# XDG MIME Applications spec 1.0.1. Pin only types that 2+ installed apps claim,
+# or where the automatic pick is wrong. A default implies its association, so no
+# [Added Associations] mirror is needed. Check: gio mime <type>, xdg-mime query default <type>
 
-[Added Associations]
+[Default Applications]
+# Web
 x-scheme-handler/http=zen.desktop;
 x-scheme-handler/https=zen.desktop;
-x-scheme-handler/chrome=zen.desktop;
 text/html=zen.desktop;
-application/x-extension-htm=zen.desktop;
-application/x-extension-html=zen.desktop;
-application/x-extension-shtml=zen.desktop;
 application/xhtml+xml=zen.desktop;
-application/x-extension-xhtml=zen.desktop;
-application/x-extension-xht=zen.desktop;
+application/rss+xml=zen.desktop;
+application/rdf+xml=zen.desktop;
+
+# Text: text/plain also covers its subclasses (source, configs, logs)
+text/plain=nvim.desktop;
+text/markdown=nvim.desktop;
+application/json=nvim.desktop;
+application/xml=nvim.desktop;
+text/xml=nvim.desktop;
+# kitty-open would run the script instead of opening it
+application/x-shellscript=nvim.desktop;
+
+inode/directory=yazi.desktop;
+application/pdf=org.gnome.Evince.desktop;
+
+# Images
+image/png=org.gnome.Loupe.desktop;
+image/jpeg=org.gnome.Loupe.desktop;
+image/webp=org.gnome.Loupe.desktop;
+image/gif=org.gnome.Loupe.desktop;
+image/avif=org.gnome.Loupe.desktop;
+image/svg+xml=org.gnome.Loupe.desktop;
+image/tiff=org.gnome.Loupe.desktop;
+
+# Media: Zen also claims WebM/Ogg/FLAC
+audio/flac=mpv.desktop;
+audio/ogg=mpv.desktop;
+audio/webm=mpv.desktop;
+video/ogg=mpv.desktop;
+video/webm=mpv.desktop;
+
+# Archives: yazi opens with the archive selected; Enter extracts it (preset rule)
+application/zip=yazi.desktop;
+application/x-7z-compressed=yazi.desktop;
+application/vnd.rar=yazi.desktop;
+application/x-tar=yazi.desktop;
+application/x-compressed-tar=yazi.desktop;
+application/x-xz-compressed-tar=yazi.desktop;
+application/x-zstd-compressed-tar=yazi.desktop;
+application/x-bzip2-compressed-tar=yazi.desktop;
+application/gzip=yazi.desktop;
+application/x-xz=yazi.desktop;
+application/zstd=yazi.desktop;
+application/x-bzip2=yazi.desktop;
+
+# Windows programs
+application/x-ms-dos-executable=com.usebottles.bottles.desktop;
+application/x-msi=com.usebottles.bottles.desktop;
+application/x-ms-shortcut=com.usebottles.bottles.desktop;
+
+# URL schemes (claude-cli and jackify re-register themselves)
+x-scheme-handler/discord=com.discordapp.Discord.desktop;
+x-scheme-handler/nxm=com.jackify.app.desktop;
+x-scheme-handler/jackify=com.jackify.app.desktop;
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop;
+
+[Removed Associations]
+# Keep PrismLauncher out of "Open with" for .zip; .mrpack modpacks keep their own type
+application/zip=org.prismlauncher.PrismLauncher.desktop;

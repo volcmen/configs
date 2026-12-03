@@ -1,0 +1,2 @@
+# Tokyo Night (day): syntax highlighting only (tmtheme.xml from folke/tokyonight.nvim).
+# No UI overrides on purpose: the preset's ANSI colours come from kitty's theme.

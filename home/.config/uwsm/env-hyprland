@@ -1,7 +1,0 @@
-######## Hyprland Environment Variables ########
-
-# See https://wiki.hypr.land/Configuring/Environment-variables/#hyprland-environment-variables
-
-export HYPRCURSOR_THEME="Bibata-Modern-Classic"
-export HYPRCURSOR_SIZE=24
-

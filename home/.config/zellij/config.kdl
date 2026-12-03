@@ -1,4 +1,27 @@
-keybinds preset="unlock-first" {}
-theme "tokyo-night"
-copy_command "dotfiles-copy"
+// Zellij 0.46 — only non-default settings; reference: `zellij setup --dump-config`.
+// Clipboard: no copy_command, so copies go through OSC 52, which kitty accepts
+// natively (also from SSH and nested sessions).
+
+keybinds preset="unlock-first" {
+    shared_among "normal" "locked" {
+        bind "Alt 1" { GoToTab 1; }
+        bind "Alt 2" { GoToTab 2; }
+        bind "Alt 3" { GoToTab 3; }
+        bind "Alt 4" { GoToTab 4; }
+        bind "Alt 5" { GoToTab 5; }
+        bind "Alt 6" { GoToTab 6; }
+        bind "Alt 7" { GoToTab 7; }
+        bind "Alt 8" { GoToTab 8; }
+        bind "Alt 9" { GoToTab 9; }
+        bind "Alt 0" { GoToTab 10; }
+        bind "Alt d" { HalfPageScrollDown; }
+        bind "Alt u" { HalfPageScrollUp; }
+    }
+}
+
+// Follows kitty's palette (CSI 2031): stays Tokyo Night while kitty is dark,
+// switches automatically if kitty is moved to a light theme.
+theme_dark "tokyo-night"
+theme_light "tokyo-night-light"
+
 show_startup_tips false

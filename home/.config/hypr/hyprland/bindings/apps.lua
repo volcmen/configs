@@ -1,32 +1,22 @@
-local shared = require("hyprland/shared")
+local shared = require("hyprland.shared")
 
-local apps = shared.apps
-local commands = shared.commands
-local mainMod = shared.modifiers.main
-local hyperMod = shared.modifiers.hyper
-local uwsm = shared.uwsm
+local apps, cmd, uwsm = shared.apps, shared.commands, shared.uwsm
+local mod, hyper = shared.modifiers.main, shared.modifiers.hyper
 
-hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(uwsm.app(apps.launcher)))
-hl.bind(hyperMod .. " + T", hl.dsp.exec_cmd(uwsm.app(apps.terminal)))
-hl.bind(hyperMod .. " + F", hl.dsp.exec_cmd(uwsm.app(commands.file_manager.open)))
-hl.bind(hyperMod .. " + B", hl.dsp.exec_cmd(uwsm.app(apps.browser)))
-
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + ALT + S", hl.dsp.window.move({ workspace = "special:magic" }))
-
-hl.bind(hyperMod .. " + Space", hl.dsp.exec_cmd(commands.language.switch_next), {
-	description = "Change language",
-	locked = true,
-})
+hl.bind(mod .. " + Space", hl.dsp.exec_cmd(uwsm.app(apps.launcher)), { description = "App launcher" })
+hl.bind(hyper .. " + T", hl.dsp.exec_cmd(uwsm.app(apps.terminal)), { description = "Terminal" })
+hl.bind(hyper .. " + F", hl.dsp.exec_cmd(uwsm.app(apps.file_manager)), { description = "File manager" })
+hl.bind(hyper .. " + B", hl.dsp.exec_cmd(uwsm.app(apps.browser)), { description = "Browser" })
 
 hl.bind(
-	mainMod .. " + SHIFT + S",
-	hl.dsp.exec_cmd(uwsm.shell(commands.screenshot.snip)),
-	{ description = "Screen snip" }
+	hyper .. " + Space",
+	hl.dsp.exec_cmd(cmd.language_next),
+	{ description = "Next keyboard layout", locked = true }
 )
 
+hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(uwsm.shell(cmd.screenshot)), { description = "Screenshot region" })
 hl.bind(
-	mainMod .. " + ALT + D",
-	hl.dsp.exec_cmd(uwsm.shell(commands.voice.toggle)),
-	{ description = "Toggle Voice record and transcribe to text" }
+	mod .. " + ALT + D",
+	hl.dsp.exec_cmd(uwsm.app(cmd.voice_toggle)),
+	{ description = "Toggle voice transcription" }
 )
