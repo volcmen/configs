@@ -1,6 +1,7 @@
 # app|platforms|kind|path|validator|required|tested_version
 clipboard|macos,arch|file|.local/bin/dotfiles-copy|shell|yes|1
 fish|macos,arch|file|.config/fish/config.fish|fish|yes|4.8.1
+fish|macos,arch|file|.config/fish/functions/y.fish|fish|yes|4.8.1
 fontconfig|macos,arch|file|.config/fontconfig/fonts.conf|fontconfig|yes|2.18.3
 fontconfig|macos,arch|file|.config/fontconfig/conf.d/99-readability.conf|fontconfig|yes|2.18.3
 git|macos,arch|file|.config/git/config|git|yes|2.55.0
@@ -34,6 +35,7 @@ hyprland|arch|file|.config/hypr/hyprland/bindings/media.lua|hyprland-lua|yes|0.5
 hyprland|arch|file|.config/hypr/hyprland/bindings/mouse.lua|hyprland-lua|yes|0.56.2
 hyprland|arch|file|.config/hypr/hyprland/bindings/tiling.lua|hyprland-lua|yes|0.56.2
 hyprlock|arch|file|.config/hypr/hyprlock.conf|hyprconf|yes|unverified
+hyprlock|arch|file|.config/hypr/lock/megastructure.png|plain|yes|unverified
 hyprpaper|arch|file|.config/hypr/hyprpaper.conf|hyprconf|yes|0.8.4
 hyprsunset|arch|file|.config/hypr/hyprsunset.conf|hyprconf|yes|unverified
 mako|arch|file|.config/mako/config|mako|yes|1.11.0
