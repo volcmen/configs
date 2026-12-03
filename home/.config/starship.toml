@@ -1,111 +1,263 @@
-"$schema" = "https://starship.rs/config-schema.json"
+"$schema" = 'https://starship.rs/config-schema.json'
 
-# External commands should normally finish far below this budget. Keeping a
-# little headroom avoids noisy warnings during an occasional cold start.
-command_timeout = 2000
-palette = "tokyo_night"
+# ─────────────────────────────────────────────────────────────────────────────
+#  Starship — Tokyo Night powerline (tuned for starship ≥ 1.27, fish ≥ 4.1)
+#
+#  ░▒▓ 󰣇  ~/dir   main !2 +1 ⇡1   v22 ───────  ✘ 1  󱦟 3s   14:02 ▓▒░
+#  ❯
+#
+#  • Every segment opens with `[](fg:prev_bg bg:<seg>)`, so separators match
+#    whatever actually rendered — no empty "ghost" segments outside git repos.
+#  • Colours live in [palettes.tokyo_night]; restyle everything from one place.
+#  • Transient prompt is enabled in ~/.config/fish/config.fish.
+#  • Debug: `starship explain`, `starship timings`, `starship print-config`.
+# ─────────────────────────────────────────────────────────────────────────────
+
+palette = 'tokyo_night'
+add_newline = true
+continuation_prompt = '[▸ ](fg:comment)'
 
 format = """
-[░▒▓](os_bg)\
+[░▒▓](fg:os_bg)\
 $os\
-[](fg:os_bg bg:directory_bg)\
+$username\
+$hostname\
 $directory\
-[](fg:directory_bg bg:git_bg)\
 $git_branch\
-$git_status\
+$git_commit\
 $git_state\
-[](fg:git_bg bg:runtime_bg)\
+$git_status\
 $nodejs\
+$bun\
+$deno\
 $python\
 $rust\
 $golang\
+$lua\
+$zig\
 $php\
-[](fg:runtime_bg bg:time_bg)\
+$docker_context\
+$container\
+[](fg:prev_bg)\
+$fill\
+$status\
 $cmd_duration\
+$jobs\
 $time\
-[ ](fg:time_bg)\
-\n$character"""
+[▓▒░](fg:prev_bg)\
+$line_break\
+$character"""
 
+# folke/tokyonight.nvim "night" + the segment shades from the official preset.
 [palettes.tokyo_night]
-os_bg = "#a3aed2"
-os_fg = "#090c0c"
-directory_bg = "#769ff0"
-text = "#e3e5e5"
-git_bg = "#394260"
-runtime_bg = "#212736"
-time_bg = "#1d2230"
-accent = "#769ff0"
-muted = "#a0a9cb"
+bg_dark  = '#16161e'
+bg       = '#1a1b26'
+fg       = '#c0caf5'
+fg_dark  = '#a9b1d6'
+comment  = '#565f89'
+blue     = '#7aa2f7'
+cyan     = '#7dcfff'
+teal     = '#73daca'
+green    = '#9ece6a'
+yellow   = '#e0af68'
+orange   = '#ff9e64'
+red      = '#f7768e'
+magenta  = '#bb9af7'
+# segment backgrounds (light → dark, left → right)
+os_bg    = '#a3aed2'
+dir_bg   = '#7aa2f7'
+git_bg   = '#394260'
+lang_bg  = '#212736'
+info_bg  = '#1d2230'
+
+# ── Identity ────────────────────────────────────────────────────────────────
 
 [os]
 disabled = false
-style = "fg:os_fg bg:os_bg"
-format = "[ $symbol ]($style)"
+style = 'fg:bg_dark bg:os_bg'
+format = '[ $symbol ]($style)'
 
 [os.symbols]
-Arch = ""
-Linux = ""
-Macos = ""
-Ubuntu = ""
-Windows = ""
+Arch = '󰣇'
+Artix = '󰣇'
+EndeavourOS = ''
+Manjaro = ''
+CachyOS = ''
+Debian = '󰣚'
+Ubuntu = '󰕈'
+Mint = '󰣭'
+Pop = ''
+Fedora = '󰣛'
+Redhat = '󱄛'
+RedHatEnterprise = '󱄛'
+CentOS = ''
+NixOS = ''
+Alpine = ''
+Gentoo = '󰣨'
+SUSE = ''
+openSUSE = ''
+Raspbian = '󰐿'
+Android = ''
+Macos = '󰀵'
+Windows = '󰍲'
+Linux = '󰌽'
+
+# Shown only over SSH, as root, or in a container — i.e. when it matters.
+[username]
+style_user = 'bold fg:bg_dark bg:os_bg'
+style_root = 'bold fg:red bg:os_bg'
+format = '[$user ]($style)'
+
+[hostname]
+ssh_only = true
+ssh_symbol = '󰒋 '
+style = 'fg:bg_dark bg:os_bg'
+format = '[$ssh_symbol$hostname ]($style)'
+
+# ── Directory ───────────────────────────────────────────────────────────────
 
 [directory]
-style = "fg:text bg:directory_bg"
-format = "[ $path ]($style)"
 truncation_length = 3
-truncation_symbol = "…/"
+truncation_symbol = '…/'
+truncate_to_repo = true
+style = 'fg:bg_dark bg:dir_bg'
+before_repo_root_style = 'fg:git_bg bg:dir_bg'
+repo_root_style = 'bold fg:bg_dark bg:dir_bg'
+read_only = ' 󰌾'
+read_only_style = 'fg:bg_dark bg:dir_bg'
+format = '[](fg:prev_bg bg:dir_bg)[ $path]($style)[$read_only]($read_only_style)[ ]($style)'
+repo_root_format = '[](fg:prev_bg bg:dir_bg)[ $before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style)[ ]($style)'
+# Regex substitutions (starship ≥ 1.25): only the top-level home folders.
+substitutions = [
+  { from = '^~/Documents', to = '~/󰈙 ', regex = true },
+  { from = '^~/Downloads', to = '~/ ', regex = true },
+  { from = '^~/Development', to = '~/ ', regex = true },
+  { from = '^~/Music', to = '~/󰝚 ', regex = true },
+  { from = '^~/Pictures', to = '~/ ', regex = true },
+  { from = '^~/Videos', to = '~/ ', regex = true },
+  { from = '^~/Games', to = '~/󰊴 ', regex = true },
+  { from = '^~/Notes', to = '~/󰎞 ', regex = true },
+  { from = '^~/\.config', to = '~/ ', regex = true },
+]
 
-[directory.substitutions]
-Documents = "󰈙 "
-Downloads = " "
-Music = " "
-Pictures = " "
+# ── Git ─────────────────────────────────────────────────────────────────────
 
 [git_branch]
-symbol = ""
-style = "fg:accent bg:git_bg"
-format = "[ $symbol $branch ]($style)"
+symbol = ''
+truncation_length = 32
+truncation_symbol = '…'
+style = 'fg:blue bg:git_bg'
+format = '[](fg:prev_bg bg:git_bg)[ $symbol $branch ]($style)'
 
-[git_status]
-style = "fg:accent bg:git_bg"
-format = "[$all_status$ahead_behind ]($style)"
+[git_commit]
+only_detached = true
+tag_disabled = false
+tag_symbol = '  '
+style = 'fg:magenta bg:git_bg'
+format = '[$hash$tag ]($style)'
 
 [git_state]
-style = "fg:accent bg:git_bg"
-format = "[$state( $progress_current/$progress_total) ]($style)"
+style = 'bold fg:orange bg:git_bg'
+format = '[$state( $progress_current/$progress_total) ]($style)'
+
+# Each indicator carries its own colour + count; the trailing space is padding.
+[git_status]
+format = '([$all_status$ahead_behind](bg:git_bg))'
+conflicted = '[=${count}](bold fg:red bg:git_bg) '
+stashed = '[≡${count}](fg:cyan bg:git_bg) '
+deleted = '[✘${count}](fg:red bg:git_bg) '
+renamed = '[»${count}](fg:magenta bg:git_bg) '
+modified = '[!${count}](fg:yellow bg:git_bg) '
+typechanged = '[~${count}](fg:yellow bg:git_bg) '
+staged = '[+${count}](fg:green bg:git_bg) '
+untracked = '[?${count}](fg:teal bg:git_bg) '
+ahead = '[⇡${count}](fg:magenta bg:git_bg) '
+behind = '[⇣${count}](fg:magenta bg:git_bg) '
+diverged = '[⇡${ahead_count}⇣${behind_count}](bold fg:magenta bg:git_bg) '
+
+# ── Toolchains (symbol in brand colour, version muted) ──────────────────────
 
 [nodejs]
-symbol = ""
-style = "fg:accent bg:runtime_bg"
-format = "[ $symbol ($version) ]($style)"
+symbol = ''
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:green bg:lang_bg) ($version) ](fg:fg_dark bg:lang_bg)'
 
+[bun]
+symbol = ''
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:fg bg:lang_bg) ($version) ](fg:fg_dark bg:lang_bg)'
+
+[deno]
+symbol = ''
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:teal bg:lang_bg) ($version) ](fg:fg_dark bg:lang_bg)'
+
+# uv/venv: a generic `.venv` name is replaced by the project dir (≥ 1.25).
 [python]
-symbol = ""
-style = "fg:accent bg:runtime_bg"
-format = '[ $symbol ($version)(\($virtualenv\)) ]($style)'
+symbol = ''
+generic_venv_names = ['.venv', 'venv']
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:yellow bg:lang_bg) ${pyenv_prefix}($version )(\($virtualenv\) )](fg:fg_dark bg:lang_bg)'
 
 [rust]
-symbol = ""
-style = "fg:accent bg:runtime_bg"
-format = "[ $symbol ($version) ]($style)"
+symbol = ''
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:orange bg:lang_bg) ($version) ](fg:fg_dark bg:lang_bg)'
 
 [golang]
-symbol = ""
-style = "fg:accent bg:runtime_bg"
-format = "[ $symbol ($version) ]($style)"
+symbol = ''
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:cyan bg:lang_bg) ($version) ](fg:fg_dark bg:lang_bg)'
+
+[lua]
+symbol = ''
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:blue bg:lang_bg) ($version) ](fg:fg_dark bg:lang_bg)'
+
+[zig]
+symbol = ''
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:orange bg:lang_bg) ($version) ](fg:fg_dark bg:lang_bg)'
 
 [php]
-symbol = ""
-style = "fg:accent bg:runtime_bg"
-format = "[ $symbol ($version) ]($style)"
+symbol = ''
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:magenta bg:lang_bg) ($version) ](fg:fg_dark bg:lang_bg)'
+
+# Hidden for the `default` context; appears for remote/rootless/etc. contexts.
+[docker_context]
+symbol = ''
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:blue bg:lang_bg) $context ](fg:fg_dark bg:lang_bg)'
+
+[container]
+symbol = '󰏖'
+format = '[](fg:prev_bg bg:lang_bg)[ [$symbol](fg:red bg:lang_bg) $name ](fg:fg_dark bg:lang_bg)'
+
+# ── Right side of line 1 ────────────────────────────────────────────────────
+
+[fill]
+symbol = ' '
+
+# Exit code on failure (incl. signal name, e.g. `130 INT`), pipestatus in fish.
+[status]
+disabled = false
+symbol = '✘ '
+pipestatus = true
+pipestatus_separator = '[│](fg:bg_dark bg:red)'
+pipestatus_segment_format = '[$status](bold fg:bg_dark bg:red)'
+pipestatus_format = '[](fg:red bg:prev_bg)[ $symbol$pipestatus ](bold fg:bg_dark bg:red)'
+format = '[](fg:red bg:prev_bg)[ $symbol$status( $signal_name) ](bold fg:bg_dark bg:red)'
 
 [cmd_duration]
-min_time = 2000
-style = "fg:muted bg:time_bg"
-format = "[  $duration ]($style)"
+min_time = 2_000
+format = '[](fg:info_bg bg:prev_bg)[ 󱦟 $duration ](fg:yellow bg:info_bg)'
+
+[jobs]
+symbol = '󰜎 '
+format = '[](fg:info_bg bg:prev_bg)[ $symbol$number ](fg:magenta bg:info_bg)'
 
 [time]
 disabled = false
-time_format = "%R"
-style = "fg:muted bg:time_bg"
-format = "[  $time ]($style)"
+time_format = '%R'
+format = '[](fg:git_bg bg:prev_bg)[  $time ](fg:fg bg:git_bg)'
+
+# ── Line 2 ──────────────────────────────────────────────────────────────────
+
+[character]
+success_symbol = '[❯](bold fg:green)'
+error_symbol = '[❯](bold fg:red)'
+vimcmd_symbol = '[❮](bold fg:green)'
+vimcmd_replace_one_symbol = '[❮](bold fg:magenta)'
+vimcmd_replace_symbol = '[❮](bold fg:magenta)'
+vimcmd_visual_symbol = '[❮](bold fg:yellow)'

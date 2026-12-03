@@ -316,3 +316,23 @@ then `1`–`9` or `Tab` for tabs, `Alt h/l` across panes and tabs, and
 throwaway `HOME` linked `~/.local/bin/dotfiles-copy` to the repository
 helper, which handed input to `wl-copy`; `zellij setup --check` (0.46.1)
 reported the file as well defined.
+
+## Starship and Fish prompt update — 2026-12-03
+
+`home/.config/starship.toml` is the live Arch file, byte for byte: a Tokyo
+Night powerline layout with `prev_bg` separators, a right-aligned status,
+duration, jobs and time block, and regex directory substitutions. It no longer
+sets `command_timeout`, so the macOS evidence above that cites
+`command_timeout = 2000` describes the earlier file; Starship's default
+timeout now applies. Starship 1.27.0 `print-config` and a rendered prompt
+reported no warnings.
+
+`home/.config/fish/config.fish` takes the host's transient prompt (the
+`starship_transient_prompt_func` and `starship_transient_rprompt_func`
+functions and `enable_transience`) inside the existing `command -q starship`
+guard. The rest of the file keeps its portable layout: the guarded
+`/opt/homebrew/bin` and sbg paths, `~/.local/bin` for `dotfiles-copy`,
+`command -q` guards for each tool, and `SOPS_AGE_KEY_FILE`. The Arch host's
+own file omits these; Arch already puts `~/.local/bin` on `PATH` through its
+system profile, and macOS does not. In a throwaway fish 4.9.3 session the
+config defined both transient functions and set `fish_transient_prompt` to 1.

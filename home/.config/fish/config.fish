@@ -17,7 +17,18 @@ end
 
 if status is-interactive
     if command -q starship
+        # Starship + transient prompt: once a command is submitted, its prompt
+        # collapses to `❯ cmd` with the run time on the right (fish ≥ 4.1 native).
+        function starship_transient_prompt_func
+            starship module character $argv
+        end
+        function starship_transient_rprompt_func
+            set_color 565f89
+            date +%T
+            set_color normal
+        end
         starship init fish | source
+        enable_transience
     end
 
     if command -q zoxide

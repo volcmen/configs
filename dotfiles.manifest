@@ -3,7 +3,7 @@ claude|macos,arch|file|.claude/settings.json|jsonc|yes|2.1.335
 claude|macos,arch|file|.claude/keybindings.json|jsonc|yes|2.1.335
 claude|macos,arch|file|.claude/statusline.py|python|yes|2.1.335
 clipboard|macos,arch|file|.local/bin/dotfiles-copy|shell|yes|1
-fish|macos,arch|file|.config/fish/config.fish|fish|yes|4.8.1
+fish|macos,arch|file|.config/fish/config.fish|fish|yes|4.9.3
 fish|macos,arch|file|.config/fish/functions/y.fish|fish|yes|4.8.1
 fontconfig|macos,arch|file|.config/fontconfig/fonts.conf|fontconfig|yes|2.18.3
 fontconfig|macos,arch|file|.config/fontconfig/conf.d/99-readability.conf|fontconfig|yes|2.18.3
@@ -16,7 +16,7 @@ kitty|macos,arch|file|.config/kitty/pager.sh|shell|yes|0.47.2
 kitty|macos,arch|file|.config/kitty/kitty-kitten-search/search.py|python|yes|0.47.2
 kitty|macos,arch|file|.config/kitty/kitty-kitten-search/scroll_mark.py|python|yes|0.47.2
 mpv|macos,arch|file|.config/mpv/mpv.conf|mpv|yes|0.41.0
-starship|macos,arch|file|.config/starship.toml|starship|yes|1.26.0
+starship|macos,arch|file|.config/starship.toml|starship|yes|1.27.0
 yazi|macos,arch|file|.config/yazi/keymap.toml|toml|yes|26.8.15
 yazi|macos,arch|file|.config/yazi/package.toml|toml|yes|26.8.15
 zellij|macos,arch|file|.config/zellij/config.kdl|zellij|yes|0.45.1
