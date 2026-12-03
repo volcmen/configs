@@ -300,3 +300,19 @@ No package install or update, service reload, application reload, or live Arch
 apply occurred. Opening a new Kitty window remains an operator action. Real
 Arch/Hyprland behavior remains `RUNTIME UNVERIFIED` and must use the operator
 handoff above.
+
+## Zellij keybinding change — 2026-12-03
+
+`home/.config/zellij/config.kdl` now matches the live Arch file except for
+the clipboard line: the built-in `unlock-first` preset with no added binds,
+`tokyo-night`, and startup tips off. The 2026-12-02 sync had kept the macOS
+`Alt 1..0` and `Alt d/u` binds next to that preset; they are removed on
+purpose. The preset's own navigation covers the same actions: `Ctrl g`, `t`,
+then `1`–`9` or `Tab` for tabs, `Alt h/l` across panes and tabs, and
+`Ctrl g`, `s`, then `d/u` to scroll. The handoff check above for Zellij
+`Alt 1..0` and `Alt d/u` therefore no longer applies; check the clipboard only.
+
+`copy_command` stays `dotfiles-copy`. An Arch `install --apply` into a
+throwaway `HOME` linked `~/.local/bin/dotfiles-copy` to the repository
+helper, which handed input to `wl-copy`; `zellij setup --check` (0.46.1)
+reported the file as well defined.

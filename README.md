@@ -260,8 +260,10 @@ operator safely observes the corresponding installed binary. A manifest
 as `0.56.2` or `v1.2.3-rc.1+build.7`; spaces, shell punctuation, and path-like
 values fail closed.
 
-The vendored Yazi recycle-bin plugin follows the same deliberate review flow;
-it is never fetched or updated automatically.
+Yazi plugins are not vendored. `home/.config/yazi/package.toml` pins each one
+by revision and hash; run `ya pkg install` yourself to fetch them. The manager
+never fetches or updates plugins. Review a plugin update the same way, and only
+then commit the new pin from `ya pkg upgrade`.
 
 ## Arch/Hyprland runtime verification
 

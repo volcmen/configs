@@ -4392,8 +4392,8 @@ test_shared_terminal_behavior_is_canonical() {
     grep -Fq 'scrollback_pager ${HOME}/.config/kitty/pager.sh' "$kitty" || return 1
     grep -Fq 'map ctrl+shift+u no_op' "$kitty" || return 1
     grep -Fq 'shell_integration enabled' "$kitty" || return 1
-    grep -Fq 'bind "Alt 0" { GoToTab 10; }' "$zellij" || return 1
-    grep -Fq 'bind "Alt d" { HalfPageScrollDown; }' "$zellij" || return 1
+    grep -Fqx 'keybinds preset="unlock-first" {}' "$zellij" || return 1
+    if grep -Fq 'GoToTab' "$zellij"; then return 1; fi
     grep -Fq 'copy_command "dotfiles-copy"' "$zellij" || return 1
 }
 
