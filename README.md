@@ -1,278 +1,188 @@
 # Dotfiles
 
-One canonical `home/` tree for macOS and Arch Linux with Hyprland. The
-repository-native `./bin/dotfiles` command detects the host, validates selected
-sources, previews drift, and installs absolute symlinks safely. It never
-installs or updates packages and never reloads applications, services, or the
-compositor.
+One canonical `home/` tree for **macOS** and **Arch Linux with Hyprland**,
+managed by `./bin/dotfiles`. The manager validates the files, shows how the
+live home differs from the repository, and installs absolute symlinks into
+this checkout. It never installs packages, changes the login shell, enables
+services, or reloads applications or the compositor.
+
+| Path | Purpose |
+| --- | --- |
+| `home/` | Managed files at their `$HOME`-relative paths. |
+| `dotfiles.manifest` | One row per file: platforms, validator, reviewed version. |
+| `bin/dotfiles` | The manager. Bash 3.2-compatible. |
+| `tests/dotfiles-test.sh` | Test suite. |
+| `docs/compatibility/` | Dated audit of platform decisions and evidence. |
+| [`AGENTS.md`](AGENTS.md) | Contributor and agent workflow, including platform conventions. |
 
 ## Requirements
 
 - Git and Bash 3.2 or newer.
-- macOS, or Arch Linux identified exactly as `ID=arch` in `/etc/os-release`.
-- Standard platform utilities used by the safety checks. Application binaries
-  such as Fish, Zellij, or Starship enable stronger native validation when they
-  are installed; an unavailable native validator is reported as
-  `RUNTIME UNVERIFIED`.
+- macOS, or Arch Linux with `ID=arch` in `/etc/os-release`.
+- Optional: the applications themselves (Fish, Zellij, Starship, …). When one
+  is installed, the manager runs its own validator against the file. When it is
+  not, the file is reported as `RUNTIME UNVERIFIED`.
 
-The manager does not depend on Homebrew, Python, Node, Bun, `jq`, GNU
-coreutils, or doti. Individual configuration files still require their owning
-applications when you use them.
+The manager does not need Homebrew, Python, Node, `jq`, GNU coreutils, or doti.
+
+### What is managed
+
+| Platform | Applications |
+| --- | --- |
+| macOS and Arch | Fish, Starship, Kitty, Zellij, Yazi, Git, Fontconfig, mpv, Claude Code (settings, keybindings, status line), the `dotfiles-copy` clipboard helper |
+| Arch only | Hyprland (Lua), hypridle, hyprlock, hyprpaper, hyprsunset, Waybar, Mako, Fuzzel, UWSM, xdg-desktop-portal, `mimeapps.list`, Chromium flags |
+
+Platform differences live in a few small, explicit places:
+
+- `kitty/macos.conf`, which kitty loads only on macOS;
+- `fish/conf.d/00-macos-env.fish`, which replaces the UWSM session environment
+  on macOS;
+- Yazi `for = "linux" | "macos"` keymaps.
+
+See [AGENTS.md](AGENTS.md#platform-conventions).
 
 ## Quick start
-
-Clone anywhere; `$HOME/.dotfiles` is the recommended example:
 
 ```bash
 git clone https://github.com/volcmen/configs.git "$HOME/.dotfiles"
 cd "$HOME/.dotfiles"
+
+./bin/dotfiles detect                     # read-only
+./bin/dotfiles check                      # read-only
+./bin/dotfiles diff                       # read-only
+./bin/dotfiles install                    # read-only: prints the plan
+./bin/dotfiles install --apply --backup   # applies it
+
+ya pkg install                            # fetch the pinned Yazi plugins
 ```
 
-Run the repository-native workflow in order:
-
-```bash
-./bin/dotfiles detect
-./bin/dotfiles check
-./bin/dotfiles diff
-./bin/dotfiles install
-./bin/dotfiles install --apply --backup
-```
-
-The first four commands are read-only. Plain `install` only prints a plan.
-Only an `install` command containing `--apply` can change `$HOME`; the final
-command above explicitly applies the accepted plan and backs up eligible
-conflicts.
+Only `install --apply` writes to `$HOME`.
 
 ## Detect and check
 
-`detect` prints `macos` or `arch` for the physical host and rejects unsupported
-systems. A target override cannot change physical-host installation
-eligibility.
-
 ```bash
-./bin/dotfiles detect
-./bin/dotfiles check
-./bin/dotfiles check --target arch
+./bin/dotfiles detect                 # macos | arch; anything else is rejected
+./bin/dotfiles check                  # validate for this host
+./bin/dotfiles check --target arch    # static validation for the other platform
 ```
 
-`check` validates the manifest, source safety, syntax, and available native
-validators. For every selected artifact it first prints one stable version row:
+`check` validates the manifest, source safety, syntax, and every native
+validator that is available. For each file it prints a version row first:
 
 ```text
-VERSION <app> <path> reviewed=<manifest-version> installed=<observed-version|unavailable|not-applicable>
+VERSION <app> <path> reviewed=<manifest> installed=<observed|unavailable|not-applicable>
 ```
 
-The reviewed value comes directly from `dotfiles.manifest`. Installed versions
-are observed only on the physical target through a fixed application/argument
-allowlist; `check` never evaluates manifest text or queries Homebrew, Pacman, or
-another package manager. `unavailable` means an allowlisted version command
-was missing, failed, or returned no recognizable version. `not-applicable`
-means the target is off-platform or the artifact has no allowlisted version
-probe. Manifest v1 is LF-only: CRLF and every other ASCII control byte are
-rejected before any result row is printed. Identity paths may not contain
-whitespace, and reviewed versions are single safe tokens, so `VERSION`, plan,
-and recovery TSV boundaries cannot be forged by manifest data.
+Installed versions come from a fixed allowlist of version commands, never from
+a package manager.
 
-Validation confidence labels are deliberately distinct:
+| Label | Meaning |
+| --- | --- |
+| `PASS` | Validation ran on the physical host. |
+| `STATIC PASS` | Syntax or structure passed for another platform. |
+| `RUNTIME UNVERIFIED` | Still needs the application binary or a real session. Non-blocking. |
+| `SKIPPED` | An optional source (`required=no`) is absent. |
+| `BLOCKED` | An unsafe source or a validation failure. Must be fixed. |
 
-- `PASS`: applicable validation ran on the physical host.
-- `STATIC PASS`: off-platform syntax or structure passed.
-- `RUNTIME UNVERIFIED`: a native binary, safe candidate-file check, or real
-  session is still required.
-- `SKIPPED`: a manifest-optional canonical source is truly absent, so that
-  artifact remains unverified but does not block the command.
-- `BLOCKED`: an unsafe source or actual validation failure must be resolved.
-
-A missing `required=yes` source is blocked. `required=no` changes only the
-handling of true absence: an existing unsafe optional source, including a
-broken symlink, is still blocked.
-
-`--target` and `DOTFILES_TARGET=macos|arch` affect read-only validation only.
-They never authorize an install for another platform.
+`--target` and `DOTFILES_TARGET=macos|arch` affect validation only. They never
+allow an install on another platform.
 
 ## Preview and install
 
-Inspect live drift and the complete installation plan before applying it:
+`diff` reports the state of each live path. It exits nonzero when anything
+differs, which is normal:
 
-```bash
-./bin/dotfiles diff
-./bin/dotfiles install
-```
+| State | Meaning |
+| --- | --- |
+| `MATCH` | Regular file, identical to the repository copy. |
+| `DRIFT` | Regular file with different content. |
+| `MISSING` | Nothing at the path. |
+| `LINKED` | Already the symlink `install --apply` creates. |
+| `FOREIGN_LINK` | A symlink to somewhere else. |
+| `TYPE_CONFLICT` | A directory or a special file. |
+| `SKIPPED` | An optional source (`required=no`) is absent. |
 
-`diff` classifies each selected path and may exit nonzero for ordinary drift;
-it prints `SKIPPED` for a truly absent optional source. Plain `install` prints
-`CREATE`, `NOOP`, `CONFLICT`, `BACKUP`, `SKIPPED`, or `BLOCKED` actions without
-writing anything. It builds the complete plan and runs every selected safe
-source's candidate-file validator before any home or state mutation. A
-validator failure blocks preview and apply; status 125 is printed as
-`RUNTIME UNVERIFIED` and remains nonblocking. Install never runs live-session
-or runtime probes.
+Plain `install` prints a plan of `CREATE`, `NOOP`, `CONFLICT`, `BACKUP`,
+`SKIPPED`, and `BLOCKED` actions. Before writing anything, it runs every file's
+validator; any failure blocks both preview and apply.
 
-Fuzzel's manifest row selects the fixed, allowlisted `fuzzel` validator. When
-the binary is available, `check` and install preflight invoke exactly
-`fuzzel --check-config --config="$file"` against the canonical candidate. A
-missing Fuzzel binary follows the nonblocking status-125 rule above; any other
-nonzero result blocks before installation mutation. Manifest values remain
-data and cannot supply command text.
+`install --apply --backup` moves conflicting regular files and foreign
+symlinks into a backup set, then creates the links:
 
-Apply only after reviewing the plan:
-
-```bash
-./bin/dotfiles install --apply --backup
-```
-
-`--backup` is valid only after `--apply`. With it, regular-file and foreign
-symlink conflicts are moved into one backup set before absolute links to this
-checkout are created. Directory/type conflicts remain blocked even with
-`--backup`. `install --apply` without `--backup` can link missing targets but
-refuses existing regular files and foreign links.
-
-Backup moves require each existing target parent and the identity-pinned
-`backups` container to be on the same filesystem. The container is safely
-created and pinned before this preflight, so a nested backup mount is checked
-by its actual device. A cross-filesystem plan is rejected before any home
-target or backup set is changed; the installer does not fall back to copying.
-
-No install command runs a package manager, changes the login shell, enables a
-service, or reloads Kitty, Zellij, Hyprland, Waybar, or any other process.
+- Without `--backup`, it links only missing targets and refuses to replace
+  anything that exists.
+- Directory and type conflicts always block.
+- Backups are moves, not copies, so each target's parent directory must be on
+  the same filesystem as the backup directory. A plan that crosses filesystems
+  is rejected before anything changes.
 
 ## Backups and recovery
 
-Backup sets are created under:
+Each apply that moves files creates one backup set:
 
 ```text
 ${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/backups/<UTC timestamp>-<pid>/
+├── files/               # moved originals, at $HOME-relative paths
+├── report.tsv           # append-only transaction log
+└── report-recovery.tsv  # hardlink to the same log; survives if report.tsv is removed
 ```
 
-Each set contains `files/`, preserving paths relative to `$HOME`, and a
-tab-separated, append-only `report.tsv`. A `MOVE_INTENT` row is durable before
-the live target moves. `MOVE_FINAL` rows then record identity-validated physical
-backup locations; the last complete row for an intent is current. If a location
-can no longer be revalidated, the next row records its identity as unavailable
-instead of naming a stale path. `UNOWNED_DISPLACED` records an unexpected inode
-that the system move selected but could not safely return to its source name.
-`LINK` rows record the relative path, canonical source, and installed target. An
-unexpected failure during the same transaction triggers automatic rollback; a
-completed install is recovered manually from its backup set.
+Report rows:
 
-Before an apply mutates state, it pins the physical identity of the effective
-home and every existing publication ancestor. It uses the physical host's
-system `stat` and exact-target, no-clobber `mv` dialect, records the actual
-publication location and identity, and requires a backup source to retain its
-inspected inode and fingerprint through staging and publication. It verifies
-every planned `CREATE`, `BACKUP`, and `NOOP` plus its source and backup outcome
-before reporting success. The backup `report.tsv` inode and exact expected rows
-are verified at the same terminal commit boundary, after every mutation-capable
-cleanup boundary and immediately before the transaction becomes committed. If
-containment or ownership proof is lost, apply exits nonzero and rollback uses
-the recorded physical parent and artifact identity, preserves foreign
-arrivals, and reports the last identity-validated recovery location rather
-than deleting without proof.
+| Row | Records |
+| --- | --- |
+| `MOVE_INTENT` | A planned move. It is written before the move happens. |
+| `MOVE_FINAL` | Where the moved file actually ended up. The last complete row for an intent wins. |
+| `LINK` | The relative path, the source in this checkout, and the installed target. |
+| `UNOWNED_DISPLACED` | An unexpected file the installer could not safely return. It is never deleted. |
+| `REPORT_RECOVERY` | Where the recovery log is, after a failure. |
 
-The managed `transactions` and `backups` children of the pinned state root are
-created or accepted only as real, physically contained directories. Symlinked
-or identity-swapped containers are refused rather than followed. Their pinned
-physical identities, and those of the unique transaction, backup, quarantine,
-and backup-files directories, are revalidated across hooks, recovery, report,
-and cleanup operations.
+The transaction checks itself throughout:
 
-The installer likewise records the real device and inode of its newly created
-`install.lock` directory. It revalidates that exact lock before transaction and
-home mutations and across the final commit boundaries. A disappeared,
-symlinked, non-directory, or different-inode lock makes the apply fail safely;
-rollback still restores owned target data, and cleanup never removes the
-replacement occupying the lock name. Release first moves the lock name without
-clobbering to a private state-root path, verifies the moved device and inode,
-and removes only that verified directory; a moved foreign replacement is
-restored when safe or retained for recovery.
+- An install lock is held for the whole transaction.
+- Every target and backup is identified by device and inode, and checked again
+  before each change and at commit.
+- If any check fails, the transaction rolls back what it changed. It restores
+  files without overwriting and keeps anything unexpected, never deleting a
+  file whose ownership it cannot prove.
 
-The report is created without clobbering and retained by an open file handle for
-the whole transaction. Each backup set permanently retains a separately pinned
-`report-recovery.tsv` hardlink beside its public `report.tsv`: both names refer
-to the same verified report inode and carry identical complete rows. This is
-durable recovery evidence if the public name is unlinked or replaced; it is not
-transaction scratch and is never removed during successful cleanup. On failure,
-`REPORT_RECOVERY` identifies that link's last identity-validated physical
-location. A still-valid pinned recovery name remains authoritative even if a
-renamed public-report sibling has the same inode. Location updates append
-records through the retained handle; they never reopen or truncate either
-report pathname.
-Hooks, primitive test seams, and non-writer filesystem children run with the
-report descriptor closed, so neither a hook nor a surviving descendant can
-modify or keep the handle alive. A failed or partial append leaves all earlier
-complete recovery records intact and makes the transaction fail.
+To undo a completed install by hand:
 
-After each no-clobber move, the pre-call source, destination, and nested
-destination identities are compared with all post-call candidates. The original
-source identity is located first, which distinguishes a moved outer directory
-from a no-op source that remains in place. A no-op is valid only when that
-source remains and no candidate changed; a changed destination with a restored
-source is ambiguous and left untouched, with no transaction-owned move to
-roll back. If the original identity is absent,
-only a single newly changed candidate can be treated as unowned; multiple
-plausible candidates are recorded as ambiguous and left untouched. Unexpected
-regular files, symlinks, and directories are restored no-clobber when possible;
-otherwise they remain unowned, retain an identity-validated recovery location,
-and are never removed by rollback.
+1. Open `report.tsv`, or `report-recovery.tsv` if `report.tsv` is gone.
+2. For each `MOVE_INTENT`, take its last `MOVE_FINAL` row. Check that the live
+   target is still the symlink named in the matching `LINK` row. If it has
+   changed since the install, stop.
+3. Remove that symlink, then move `files/<path>` back to the original target.
+4. Run `./bin/dotfiles diff` to confirm.
 
-For manual recovery:
-
-1. Stop using the affected application and inspect `report.tsv` or its permanent
-   same-inode companion `report-recovery.tsv`.
-2. For each `MOVE_INTENT`, use its last complete `MOVE_FINAL` row and verify that
-   the current target is still the symlink
-   recorded by its matching `LINK` row. If it changed after installation, stop
-   instead of overwriting it.
-3. Remove only that verified installed symlink, then move the corresponding
-   file from `files/<relative-path>` back to the original target shown in the
-   report.
-4. Run `./bin/dotfiles diff` again to inspect the recovered state.
-
-There is no automated restore subcommand. Keep the report with the backup so
-recovery does not depend on this checkout remaining available.
-
-## Using doti
-
-[doti](https://github.com/volcmen/doti) remains an optional alternative. Point
-it at this repository using doti's documented workflow: the same `home/`
-directory is its home mirror, so no generated copy or platform overlay is
-needed. Do not manage the same live target concurrently with doti and
-`./bin/dotfiles`; preview with one owner and understand its backup behavior
-before applying.
+There is no restore subcommand. Keep each backup set together with its report.
 
 ## Updating versions
 
-`dotfiles.manifest` records the last version against which each source was
-reviewed, not an online latest release. Package upgrades are always manual:
+`tested_version` in the manifest is the version a file was last reviewed
+against. It is not the latest release. To move a file to a newer application
+version:
 
-1. Upgrade with the host's normal package tooling outside this repository.
-2. Record the exact installed version and review upstream application
-   documentation.
-3. Add a failing regression test for any required config change, make the
-   smallest behavior-preserving edit, and run the native validator.
-4. Update `tested_version` only after that evidence exists, then run
-   `bash tests/dotfiles-test.sh` and `./bin/dotfiles check`.
+1. Upgrade the application with the host's own package tools.
+2. Read the upstream changes, adjust the config, and run its native validator.
+   For behaviour changes, update the matching test.
+3. Set `tested_version` to the installed version that `check` reports, then run
+   `./bin/dotfiles check` and `bash tests/dotfiles-test.sh`.
 
-Review the resulting `VERSION` rows as local evidence, not as an online latest
-version check. `unavailable` and `not-applicable` must remain explicit until an
-operator safely observes the corresponding installed binary. A manifest
-`tested_version` is either the literal `unverified` or a semver-style token such
-as `0.56.2` or `v1.2.3-rc.1+build.7`; spaces, shell punctuation, and path-like
-values fail closed.
+A `tested_version` is either `unverified` or a semver-style token, such as
+`0.57.2` or `v1.2.3-rc.1+build.7`. Anything else is rejected.
 
-Yazi plugins are not vendored. `home/.config/yazi/package.toml` pins each one
-by revision and hash; run `ya pkg install` yourself to fetch them. The manager
-never fetches or updates plugins. Review a plugin update the same way, and only
-then commit the new pin from `ya pkg upgrade`.
+Yazi plugins are pinned by revision and hash in
+`home/.config/yazi/package.toml` and are never vendored or fetched by the
+manager. Install them with `ya pkg install`. To update one, run
+`ya pkg upgrade`, review the change, and commit the new pin.
 
 ## Arch/Hyprland runtime verification
 
-macOS can statically inspect Arch sources, but it cannot prove an Arch
-Hyprland session. On the actual Arch machine, from this checkout, run the
-read-only gate first:
+macOS can only check Arch files statically. On the Arch machine, run the
+read-only gate:
 
 ```bash
-./bin/dotfiles detect
 ./bin/dotfiles check --target arch
 ./bin/dotfiles diff
 ./bin/dotfiles install
@@ -281,22 +191,21 @@ fuzzel --check-config --config="$PWD/home/.config/fuzzel/fuzzel.ini"
 zellij --config "$PWD/home/.config/zellij/config.kdl" setup --check
 ```
 
-Record the installed Hyprland, hyprpaper, hypridle, hyprlock, hyprsunset,
-Waybar, Fuzzel, Mako, and UWSM versions. Resolve only observed failures, rerun
-the checks, and manually verify bindings, layout, theme, rules, startup,
-idle/lock/DPMS, launcher, notifications, portal, terminal, and clipboard
-behavior. Keep every unobserved item `RUNTIME UNVERIFIED`.
+Then check by hand the behaviour no validator covers:
 
-The manager's Fuzzel result is candidate-file evidence only. This macOS review
-could not run the Fuzzel binary or a real Arch desktop session, so the actual
-Arch result remains `RUNTIME UNVERIFIED` until the gate above runs there.
+- bindings, layout, theme, and window rules;
+- startup units, idle, lock, and screen power;
+- launcher and notifications;
+- portals, terminal, and clipboard.
 
-`hyprctl configerrors` checks the one running Hyprland session. The manager
-reports that probe once as `hyprland live-session`; even a clean probe does not
-prove that any canonical Lua candidate is loaded or fresh, so candidate files
-remain `RUNTIME UNVERIFIED` until that provenance is established. Any live
-diagnostic still blocks the overall check.
+Anything not observed stays `RUNTIME UNVERIFIED`.
 
-The tool never reloads Hyprland or services. Apply only after the read-only
-results and runtime checks are accepted, using the explicit backup command from
-the previous section.
+`hyprland live-session` reports `hyprctl configerrors` for the running session
+only. A clean result does not prove that the repository's Lua files are the
+ones loaded. Any output blocks the check, even whitespace, so inspect it with
+`hyprctl configerrors | od -c`.
+
+## Using doti
+
+[doti](https://github.com/volcmen/doti) can manage the same `home/` tree as its
+home mirror. Use either doti or `./bin/dotfiles` for a given target, never both.

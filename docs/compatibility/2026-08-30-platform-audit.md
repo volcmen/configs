@@ -4,6 +4,8 @@ This audit separates observed versions from reviewed manifest baselines and
 static source checks from runtime evidence. A reviewed version is not an online
 latest-version claim and is not evidence that the same version is installed on
 another host.
+Dated sections at the end record later decisions and supersede earlier entries
+where they differ.
 
 ## Confidence language
 
@@ -301,85 +303,33 @@ apply occurred. Opening a new Kitty window remains an operator action. Real
 Arch/Hyprland behavior remains `RUNTIME UNVERIFIED` and must use the operator
 handoff above.
 
-## Zellij keybinding change — 2026-12-03
+## Arch host sync — 2026-12-03
 
-`home/.config/zellij/config.kdl` now matches the live Arch file except for
-the clipboard line: the built-in `unlock-first` preset with no added binds,
-`tokyo-night`, and startup tips off. The 2026-12-02 sync had kept the macOS
-`Alt 1..0` and `Alt d/u` binds next to that preset; they are removed on
-purpose. The preset's own navigation covers the same actions: `Ctrl g`, `t`,
-then `1`–`9` or `Tab` for tabs, `Alt h/l` across panes and tabs, and
-`Ctrl g`, `s`, then `d/u` to scroll. The handoff check above for Zellij
-`Alt 1..0` and `Alt d/u` therefore no longer applies; check the clipboard only.
+Host edits from 2026-12-03 were taken into `home/` in commits `9e8662f` and
+`d4745cf`. This section supersedes earlier Kitty, Zellij, Fish, and Yazi
+entries where they differ. No host file was modified.
 
-`copy_command` stays `dotfiles-copy`. An Arch `install --apply` into a
-throwaway `HOME` linked `~/.local/bin/dotfiles-copy` to the repository
-helper, which handed input to `wl-copy`; `zellij setup --check` (0.46.1)
-reported the file as well defined.
+**Arch-only, byte-identical to the host.** Hyprland Lua tree (new
+`monitors.lua`, `bindings/windows.lua`, `bindings/workspaces.lua`,
+`.luarc.json`; `execs.lua`, `general.lua`, `bindings/tiling.lua` deleted),
+hypridle (lock 10 min, screen off 11 min, suspend 15 min), hyprlock, hyprpaper,
+hyprsunset, uwsm `env` (now owns `PATH`, `EDITOR`, `BUN_INSTALL`;
+`uwsm/default` and `env-hyprland` deleted), Waybar, Mako, Fuzzel,
+`mimeapps.list`, portals.
 
-## Starship and Fish prompt update — 2026-12-03
+**Shared, host version plus macOS parts.**
 
-`home/.config/starship.toml` is the live Arch file, byte for byte: a Tokyo
-Night powerline layout with `prev_bg` separators, a right-aligned status,
-duration, jobs and time block, and regex directory substitutions. It no longer
-sets `command_timeout`, so the macOS evidence above that cites
-`command_timeout = 2000` describes the earlier file; Starship's default
-timeout now applies. Starship 1.27.0 `print-config` and a rendered prompt
-reported no warnings.
+| Area | Result |
+| --- | --- |
+| Starship | Host file verbatim; `command_timeout` is no longer set, so the 2026-08-31 `command_timeout = 2000` evidence describes the earlier file. |
+| Zellij | Host file verbatim: `unlock-first` with `Alt 1..0` and `Alt d/u`, `theme_dark`/`theme_light`, no `copy_command` (OSC 52). `setup --check` 0.46.1: well defined. |
+| Kitty | Host `kitty.conf` (font 12) and `*-theme.auto.conf`. Zellij owns scrollback, search, and copy, so `current-theme.conf`, `pager.sh`, and `kitty-kitten-search/` were removed. macOS settings from the 2026-08-31 adoption (font 13, `shell fish`, `macos_option_as_alt`, titlebar, `ctrl+shift+u no_op`) moved to `kitty/macos.conf`, loaded last by `globinclude ${KITTY_OS}.conf`. `load_config` 0.51.1: Linux font 12, no warning; macOS include font 13 with `shell fish`. |
+| Fish | Host layout: transient prompt, `conf.d/05-zellij.fish`, `conf.d/abbr.fish`, `ls`/`tree`/`ll`/`cat` functions, Tokyo Night theme. macOS-only `conf.d/00-macos-env.fish` replaces uwsm there (Homebrew, `~/.local/bin`, Bun, sbg, `SOPS_AGE_KEY_FILE`). Optional tools guarded with `command -q`; wrappers fall back without eza/bat. |
+| Yazi | Host keymap, `yazi.toml`, `theme.toml`, `init.lua`, plugin pins, and local `tokyonight-night`/`-day` flavors (folke's Apache-2.0 `tmtheme.xml`). Yank split: `for = "linux"` (`wl-copy`), `for = "macos"` (`pbcopy`). Yazi 26.9.1 starts and quits cleanly. |
+| Fontconfig | Host `fonts.conf` verbatim. |
 
-`home/.config/fish/config.fish` takes the host's transient prompt (the
-`starship_transient_prompt_func` and `starship_transient_rprompt_func`
-functions and `enable_transience`) inside the existing `command -q starship`
-guard. The rest of the file keeps its portable layout: the guarded
-`/opt/homebrew/bin` and sbg paths, `~/.local/bin` for `dotfiles-copy`,
-`command -q` guards for each tool, and `SOPS_AGE_KEY_FILE`. The Arch host's
-own file omits these; Arch already puts `~/.local/bin` on `PATH` through its
-system profile, and macOS does not. In a throwaway fish 4.9.3 session the
-config defined both transient functions and set `fish_transient_prompt` to 1.
+`.claude/settings.json` keeps the GitHub cleanup `619dd61`.
 
-## Bulk host sync — 2026-12-03
-
-The Arch host's edits from 2026-12-03 08:39–12:20 were taken into `home/`.
-Arch-only files are byte-identical to the host: the Hyprland Lua tree (now
-`monitors.lua`, `bindings/windows.lua` and `bindings/workspaces.lua`, plus
-`.luarc.json` for lua-language-server), hypridle (an 11-minute screen-off
-listener between lock and suspend), hyprlock, hyprpaper, hyprsunset, uwsm
-`env`, Waybar, Mako, Fuzzel, `mimeapps.list` and the portal file. The host
-deleted `hyprland/execs.lua`, `hyprland/general.lua`,
-`hyprland/bindings/tiling.lua`, `uwsm/env-hyprland` and `uwsm/default`; they
-are removed from the tree and the manifest.
-
-Shared files are the host's, with only the macOS parts added:
-
-- Zellij: the host's file verbatim. It brings back the `Alt 1..0` and
-  `Alt d/u` binds that the Zellij keybinding change above had removed. It sets
-  no `copy_command`, so copies go through OSC 52. It uses
-  `theme_dark`/`theme_light`, which zellij 0.46.1 `setup --check` reported as
-  well defined.
-- Kitty: the host's `kitty.conf` (font 12, no scrollback pager, search kitten
-  or `current-theme.conf`, since zellij owns scrollback, search and copy) and its
-  `*-theme.auto.conf` files. `current-theme.conf`, `pager.sh` and
-  `kitty-kitten-search/` are removed. The macOS settings from the 2026-08-31
-  adoption (`font_size 13.0`, `shell fish`, `macos_option_as_alt yes`,
-  `hide_window_decorations titlebar-only`, `map ctrl+shift+u no_op`) are in
-  `kitty/macos.conf`, loaded last by `globinclude ${KITTY_OS}.conf`. With
-  kitty 0.51.1, `load_config` gave font 12 on Linux, where no `linux.conf`
-  exists and no warning is printed; with the include pointed at `macos.conf` it
-  gave font 13, `shell fish` and option-as-alt.
-- Fish: the host's split layout (`conf.d/05-zellij.fish`, `conf.d/abbr.fish`,
-  the `ls`/`tree`/`ll`/`cat` functions and the Tokyo Night theme). The host
-  moved `PATH` to uwsm, so the new macOS-only `conf.d/00-macos-env.fish` sets
-  Homebrew, `~/.local/bin`, Bun, sbg shims and `SOPS_AGE_KEY_FILE` there.
-  `starship`, `mise`, `fzf` and `zoxide` are guarded with `command -q`, and the
-  wrapper functions fall back to the plain command when eza or bat is missing.
-- Yazi: the host's keymap, `yazi.toml`, `theme.toml`, `init.lua`, plugin pins
-  and its two local flavors (`tokyonight-night`, `tokyonight-day`: a
-  `flavor.toml` and folke's Apache-2.0 `tmtheme.xml` with its licence). The
-  Wayland `y` yank is marked `for = "linux"`, and a `for = "macos"` variant
-  copies `file://` URLs with `pbcopy`. Yazi 26.9.1 started and quit cleanly with
-  the repository config.
-- Starship and `fonts.conf`: the host's files verbatim.
-
-`.claude/settings.json` keeps the 2026-12-03 GitHub cleanup: the host still
-has the ponytail marketplace, plugin options and per-model effort that were
-removed there. No host file was modified.
+**Verification.** `check` and `check --target macos`: no repository
+`BLOCKED`. Throwaway-home `install --apply`: 65 of 65 Arch links, macOS-only
+files not linked. Test suite: identical per test to an untouched tree.
