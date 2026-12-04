@@ -66,21 +66,5 @@
     "keybindings-help": "name-only",
     "plugin-authoring": "name-only",
     "workflow-authoring": "name-only"
-  },
-  "extraKnownMarketplaces": {
-    "ponytail": {
-      "source": {
-        "source": "github",
-        "repo": "DietrichGebert/ponytail"
-      }
-    }
-  },
-  "pluginConfigs": {
-    "ponytail@ponytail": {
-      "options": {
-        "ledger": true,
-        "sendNames": true
-      }
-    }
   }
 }
