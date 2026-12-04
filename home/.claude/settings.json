@@ -4,6 +4,11 @@
   "env": {
     "BASH_DEFAULT_TIMEOUT_MS": "300000"
   },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "model": "opus",
   "fallbackModel": [
     "sonnet"
